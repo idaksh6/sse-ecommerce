@@ -48,3 +48,9 @@ node_modules/
 /playwright-report/
 /blob-report/
 /playwright/.cache/
+
+# SSE: env files and uploads
+.env
+.env*.local
+/media/
+/.claude/
