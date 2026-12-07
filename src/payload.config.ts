@@ -12,6 +12,7 @@ import { Categories } from './collections/Categories'
 import { Brands } from './collections/Brands'
 import { Products } from './collections/Products'
 import { Enquiries } from './collections/Enquiries'
+import { EnquiryRateLimits } from './collections/EnquiryRateLimits'
 import { SiteSettings } from './globals/SiteSettings'
 
 const filename = fileURLToPath(import.meta.url)
@@ -39,7 +40,7 @@ export default buildConfig({
       },
     },
   },
-  collections: [Users, Media, Categories, Brands, Products, Enquiries],
+  collections: [Users, Media, Categories, Brands, Products, Enquiries, EnquiryRateLimits],
   globals: [SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

@@ -39,6 +39,7 @@ export const enquiryInputSchema = z.object({
     .min(1, 'Please add at least one product to your enquiry.')
     .max(50, 'Enquiry cannot contain more than 50 items.'),
   source: z.enum(['cart', 'quick_form', 'product_page']).optional().default('cart'),
+  website: z.string().optional().default(''),
 })
 
 export type EnquiryInput = z.infer<typeof enquiryInputSchema>

@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation'
 import React from 'react'
 
 import { AddToCartForm } from '@/components/cart/AddToCartForm'
-import { getProductBySlug } from '@/lib/catalogue'
+import { QuickEnquiryForm } from '@/components/catalogue/QuickEnquiryForm'
+import { getProductBySlug, getPublicSiteSettings } from '@/lib/catalogue'
 
 export const dynamic = 'force-dynamic'
 
@@ -13,13 +14,23 @@ type PageProps = {
 
 export default async function ProductPage({ params }: PageProps) {
   const { slug } = await params
-  const product = await getProductBySlug(slug)
+  const [product, settings] = await Promise.all([
+    getProductBySlug(slug),
+    getPublicSiteSettings(),
+  ])
 
   if (!product) notFound()
 
   const category = product.category && typeof product.category === 'object' ? product.category : null
   const brand = product.brand && typeof product.brand === 'object' ? product.brand : null
   const images = (product.images ?? []).filter((img) => typeof img === 'object')
+  const primaryYard = settings.yards[0]
+  const sizeOptions = product.sizes.map((row) => ({
+    size: row.size,
+    classOrThickness: row.classOrThickness,
+    rate: row.rate,
+    unit: row.unit,
+  }))
 
   return (
     <div>
@@ -97,13 +108,18 @@ export default async function ProductPage({ params }: PageProps) {
         callForRate={Boolean(product.callForRate)}
         name={product.name}
         productId={product.id}
-        sizes={product.sizes.map((row) => ({
-          size: row.size,
-          classOrThickness: row.classOrThickness,
-          rate: row.rate,
-          unit: row.unit,
-        }))}
+        sizes={sizeOptions}
         slug={product.slug}
+      />
+
+      <h2>Quick Enquiry / Direct Contact</h2>
+      <QuickEnquiryForm
+        callForRate={Boolean(product.callForRate)}
+        primaryPhone={primaryYard?.phone ?? null}
+        primaryWhatsapp={primaryYard?.whatsapp ?? null}
+        productId={product.id}
+        productName={product.name}
+        sizes={sizeOptions}
       />
     </div>
   )

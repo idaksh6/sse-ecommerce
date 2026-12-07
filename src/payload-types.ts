@@ -73,6 +73,7 @@ export interface Config {
     brands: Brand;
     products: Product;
     enquiries: Enquiry;
+    'enquiry-rate-limits': EnquiryRateLimit;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -86,6 +87,7 @@ export interface Config {
     brands: BrandsSelect<false> | BrandsSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
+    'enquiry-rate-limits': EnquiryRateLimitsSelect<false> | EnquiryRateLimitsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -353,6 +355,17 @@ export interface Enquiry {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiry-rate-limits".
+ */
+export interface EnquiryRateLimit {
+  id: number;
+  keyHash: string;
+  kind: 'mobile' | 'ip';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -398,6 +411,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'enquiries';
         value: number | Enquiry;
+      } | null)
+    | ({
+        relationTo: 'enquiry-rate-limits';
+        value: number | EnquiryRateLimit;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -609,6 +626,16 @@ export interface EnquiriesSelect<T extends boolean = true> {
   source?: T;
   status?: T;
   staffNotes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enquiry-rate-limits_select".
+ */
+export interface EnquiryRateLimitsSelect<T extends boolean = true> {
+  keyHash?: T;
+  kind?: T;
   updatedAt?: T;
   createdAt?: T;
 }

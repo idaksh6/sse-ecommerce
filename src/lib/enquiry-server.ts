@@ -1,7 +1,9 @@
 import { getPayload } from 'payload'
 
 import config from '@/payload.config'
+import { sendEnquiryNotification } from './enquiry-email'
 import { enquiryInputSchema } from './enquiry-schema'
+import { checkEnquiryRateLimit, recordEnquiryRateLimit } from './rate-limit'
 
 export type EnquirySubmitResult =
   | {
@@ -15,8 +17,30 @@ export type EnquirySubmitResult =
       formError: string
     }
 
-/** Validates enquiry input and re-verifies every product & size on the server before saving. */
-export async function submitEnquiry(rawInput: unknown): Promise<EnquirySubmitResult> {
+export type SubmitEnquiryOptions = {
+  ip?: string | null
+}
+
+/** Validates enquiry input, checks honeypot & Postgres rate limits, re-verifies products, and saves. */
+export async function submitEnquiry(
+  rawInput: unknown,
+  options?: SubmitEnquiryOptions,
+): Promise<EnquirySubmitResult> {
+  // Silent honeypot drop for bots filling the hidden website field
+  if (
+    typeof rawInput === 'object' &&
+    rawInput !== null &&
+    'website' in rawInput &&
+    typeof (rawInput as { website?: unknown }).website === 'string' &&
+    (rawInput as { website: string }).website.trim().length > 0
+  ) {
+    return {
+      ok: true,
+      enquiryId: 0,
+      referenceCode: 'SSE-RECEIVED',
+    }
+  }
+
   const parsed = enquiryInputSchema.safeParse(rawInput)
   if (!parsed.success) {
     const fieldErrors: Record<string, string> = {}
@@ -84,6 +108,18 @@ export async function submitEnquiry(rawInput: unknown): Promise<EnquirySubmitRes
     })
   }
 
+  const rateLimit = await checkEnquiryRateLimit(payload, {
+    mobile: data.mobile,
+    ip: options?.ip,
+  })
+  if (!rateLimit.allowed) {
+    return {
+      ok: false,
+      fieldErrors: {},
+      formError: rateLimit.message,
+    }
+  }
+
   const created = await payload.create({
     collection: 'enquiries',
     data: {
@@ -97,6 +133,17 @@ export async function submitEnquiry(rawInput: unknown): Promise<EnquirySubmitRes
     },
     overrideAccess: true,
   })
+
+  await recordEnquiryRateLimit(payload, {
+    mobile: data.mobile,
+    ip: options?.ip,
+  })
+
+  try {
+    await sendEnquiryNotification(payload, created)
+  } catch (err) {
+    console.error('[enquiry-email] Failed to send enquiry alert:', err)
+  }
 
   return {
     ok: true,

@@ -2,6 +2,7 @@ import { getPayload } from 'payload'
 
 import config from '../src/payload.config'
 import { submitEnquiry } from '../src/lib/enquiry-server'
+import { hashRateLimitKey } from '../src/lib/rate-limit'
 
 const ok = (label: string, pass: boolean) => {
   console.log(`${pass ? 'PASS' : 'FAIL'}  ${label}`)
@@ -178,6 +179,13 @@ const run = async () => {
     for (const id of enqIds) {
       await payload.delete({ collection: 'enquiries', id, overrideAccess: true }).catch(() => {})
     }
+    await payload
+      .delete({
+        collection: 'enquiry-rate-limits',
+        where: { keyHash: { equals: hashRateLimitKey('mobile', '9876543210') } },
+        overrideAccess: true,
+      })
+      .catch(() => {})
     for (const id of prodIds) {
       await payload.delete({ collection: 'products', id, overrideAccess: true }).catch(() => {})
     }

@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import React, { useEffect, useState } from 'react'
 
 import { validateCartAction } from '@/app/(frontend)/cart/actions'
@@ -9,10 +10,10 @@ import { useCart } from './CartProvider'
 import { EnquiryForm } from './EnquiryForm'
 
 export function CartView() {
+  const router = useRouter()
   const { items, hydrated, updateQty, removeItem, replaceItems, clearCart } = useCart()
   const [notices, setNotices] = useState<string[]>([])
   const [qtyError, setQtyError] = useState<string | null>(null)
-  const [submittedRef, setSubmittedRef] = useState<string | null>(null)
   const [validatedOnce, setValidatedOnce] = useState(false)
 
   useEffect(() => {
@@ -57,16 +58,7 @@ export function CartView() {
 
       {qtyError ? <p role="alert">{qtyError}</p> : null}
 
-      {submittedRef ? (
-        <div role="status">
-          <p>
-            <strong>Enquiry submitted!</strong> Reference: <code>{submittedRef}</code>
-          </p>
-          <p>
-            <Link href="/categories">Continue browsing</Link>
-          </p>
-        </div>
-      ) : items.length === 0 ? (
+      {items.length === 0 ? (
         <div>
           <p>Your enquiry cart is empty.</p>
           <p>
@@ -170,8 +162,8 @@ export function CartView() {
           <EnquiryForm
             items={items}
             onSuccess={(refCode) => {
-              setSubmittedRef(refCode)
               clearCart()
+              router.push(`/thank-you?ref=${encodeURIComponent(refCode)}`)
             }}
           />
         </div>

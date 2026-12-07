@@ -1,11 +1,15 @@
+import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { AppRouterContext, type AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime'
 import { getPayload } from 'payload'
 
 import config from '../src/payload.config'
+import { CartProvider } from '../src/components/cart/CartProvider'
 import CategoriesPage from '../src/app/(frontend)/categories/page'
 import CategoryPage from '../src/app/(frontend)/category/[slug]/page'
 import ProductPage from '../src/app/(frontend)/product/[slug]/page'
 import SearchPage from '../src/app/(frontend)/search/page'
+import ThankYouPage, { metadata as thankYouMetadata } from '../src/app/(frontend)/thank-you/page'
 
 const ok = (label: string, pass: boolean) => {
   console.log(`${pass ? 'PASS' : 'FAIL'}  ${label}`)
@@ -112,8 +116,21 @@ const run = async () => {
     ok('unknown category slug triggers 404', cat404)
 
     // /product/[slug]
+    const prodTree = await ProductPage({ params: Promise.resolve({ slug: p2.slug }) })
+    const stubRouter = {
+      back: () => {},
+      forward: () => {},
+      refresh: () => {},
+      push: () => {},
+      replace: () => {},
+      prefetch: () => {},
+    } as unknown as AppRouterInstance
     const prodHtml = renderToStaticMarkup(
-      await ProductPage({ params: Promise.resolve({ slug: p2.slug }) }),
+      React.createElement(
+        AppRouterContext.Provider,
+        { value: stubRouter },
+        React.createElement(CartProvider, null, prodTree),
+      ),
     )
     ok(
       '/product/[slug] renders product sizes and Call for rate',
@@ -134,6 +151,16 @@ const run = async () => {
       await SearchPage({ searchParams: Promise.resolve({ q: `PagePipeB ${suffix}` }) }),
     )
     ok('/search?q= filters matching product', searchHtml.includes(p2.name) && !searchHtml.includes(p1.name))
+
+    // /thank-you?ref=
+    const tyHtml = renderToStaticMarkup(
+      await ThankYouPage({ searchParams: Promise.resolve({ ref: 'SSE-20261207-TEST' }) }),
+    )
+    const tyRobots = thankYouMetadata.robots as { index?: boolean; follow?: boolean } | undefined
+    ok(
+      '/thank-you renders reference code and sets noindex',
+      tyHtml.includes('SSE-20261207-TEST') && tyRobots?.index === false && tyRobots?.follow === false,
+    )
   } finally {
     for (const id of prodIds) {
       await payload.delete({ collection: 'products', id, overrideAccess: true }).catch(() => {})
