@@ -1,16 +1,56 @@
+import path from 'path'
 import type { CollectionConfig } from 'payload'
+import { fileURLToPath } from 'url'
+
+import { isAdmin } from '../access'
+
+const filename = fileURLToPath(import.meta.url)
+const dirname = path.dirname(filename)
 
 export const Media: CollectionConfig = {
   slug: 'media',
+  admin: {
+    defaultColumns: ['filename', 'alt', 'width', 'height', 'updatedAt'],
+  },
   access: {
     read: () => true,
+    create: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
   },
   fields: [
     {
       name: 'alt',
       type: 'text',
       required: true,
+      admin: {
+        description: 'Short description of the image for accessibility and SEO.',
+      },
     },
   ],
-  upload: true,
+  upload: {
+    staticDir: path.resolve(dirname, '../../media'),
+    mimeTypes: ['image/*'],
+    adminThumbnail: 'thumbnail',
+    imageSizes: [
+      {
+        name: 'thumbnail',
+        width: 400,
+        height: 300,
+        position: 'centre',
+      },
+      {
+        name: 'card',
+        width: 800,
+        height: 600,
+        position: 'centre',
+      },
+      {
+        name: 'large',
+        width: 1600,
+        height: undefined,
+        position: 'centre',
+      },
+    ],
+  },
 }

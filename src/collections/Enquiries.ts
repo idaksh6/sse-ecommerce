@@ -1,0 +1,162 @@
+import { randomBytes } from 'crypto'
+import type { CollectionConfig } from 'payload'
+
+import { isAdmin } from '../access'
+import { isValidIndianMobile, normalizeIndianMobile } from '../lib/mobile'
+
+function generateReferenceCode(): string {
+  const now = new Date()
+  const y = now.getFullYear()
+  const m = String(now.getMonth() + 1).padStart(2, '0')
+  const d = String(now.getDate()).padStart(2, '0')
+  const rand = randomBytes(2).toString('hex').toUpperCase()
+  return `SSE-${y}${m}${d}-${rand}`
+}
+
+export const Enquiries: CollectionConfig = {
+  slug: 'enquiries',
+  admin: {
+    useAsTitle: 'name',
+    defaultColumns: ['referenceCode', 'name', 'mobile', 'place', 'status', 'source', 'createdAt'],
+  },
+  defaultSort: '-createdAt',
+  access: {
+    // Public cannot read, list, edit, delete, or POST directly to /api/enquiries.
+    // Customer enquiries are created server-side after validation & spam checks.
+    read: isAdmin,
+    create: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
+  },
+  hooks: {
+    beforeValidate: [
+      ({ data, operation }) => {
+        if (!data) return data
+        if (operation === 'create' && !data.referenceCode) {
+          data.referenceCode = generateReferenceCode()
+        }
+        if (typeof data.mobile === 'string') {
+          data.mobile = normalizeIndianMobile(data.mobile)
+        }
+        return data
+      },
+    ],
+  },
+  fields: [
+    {
+      name: 'referenceCode',
+      type: 'text',
+      unique: true,
+      index: true,
+      admin: {
+        readOnly: true,
+        description: 'Auto-generated enquiry reference number.',
+      },
+    },
+    {
+      name: 'name',
+      type: 'text',
+      required: true,
+    },
+    {
+      name: 'mobile',
+      type: 'text',
+      required: true,
+      index: true,
+      validate: (value: string | null | undefined) => {
+        if (!value || typeof value !== 'string') return 'Mobile number is required.'
+        return isValidIndianMobile(value)
+          ? true
+          : 'Enter a valid 10-digit Indian mobile number starting with 6–9.'
+      },
+    },
+    {
+      name: 'place',
+      type: 'text',
+      required: true,
+    },
+    {
+      name: 'note',
+      type: 'textarea',
+    },
+    {
+      name: 'items',
+      type: 'array',
+      required: true,
+      minRows: 1,
+      fields: [
+        {
+          name: 'product',
+          type: 'relationship',
+          relationTo: 'products',
+          hasMany: false,
+        },
+        {
+          name: 'productName',
+          type: 'text',
+          required: true,
+        },
+        {
+          name: 'size',
+          type: 'text',
+          required: true,
+        },
+        {
+          name: 'qty',
+          type: 'number',
+          required: true,
+          min: 1,
+        },
+        {
+          name: 'unit',
+          type: 'text',
+        },
+        {
+          name: 'rate',
+          type: 'number',
+          min: 0,
+        },
+      ],
+    },
+    {
+      name: 'source',
+      type: 'select',
+      required: true,
+      defaultValue: 'cart',
+      options: [
+        { label: 'Cart', value: 'cart' },
+        { label: 'Quick Form', value: 'quick_form' },
+        { label: 'Product Page', value: 'product_page' },
+      ],
+      admin: {
+        position: 'sidebar',
+      },
+    },
+    {
+      name: 'status',
+      type: 'select',
+      required: true,
+      defaultValue: 'new',
+      index: true,
+      options: [
+        { label: 'New', value: 'new' },
+        { label: 'Called', value: 'called' },
+        { label: 'Quoted', value: 'quoted' },
+        { label: 'Won', value: 'won' },
+        { label: 'Lost', value: 'lost' },
+      ],
+      admin: {
+        position: 'sidebar',
+      },
+    },
+    {
+      name: 'staffNotes',
+      type: 'textarea',
+      label: 'Internal Notes',
+      admin: {
+        position: 'sidebar',
+        description: 'Follow-up notes, quoted rates, or delivery details.',
+      },
+    },
+  ],
+}

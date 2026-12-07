@@ -1,59 +1,91 @@
-import { headers as getHeaders } from 'next/headers.js'
-import Image from 'next/image'
-import { getPayload } from 'payload'
+import Link from 'next/link'
 import React from 'react'
-import { fileURLToPath } from 'url'
 
-import config from '@/payload.config'
-import './styles.css'
+import { listBrands, listCategories, getPublicSiteSettings, queryProducts } from '@/lib/catalogue'
+
+export const dynamic = 'force-dynamic'
 
 export default async function HomePage() {
-  const headers = await getHeaders()
-  const payloadConfig = await config
-  const payload = await getPayload({ config: payloadConfig })
-  const { user } = await payload.auth({ headers })
+  const [categories, brands, featured, settings] = await Promise.all([
+    listCategories(),
+    listBrands({ authorizedOnly: true }),
+    queryProducts({ featured: true, limit: 6 }),
+    getPublicSiteSettings(),
+  ])
 
-  const fileURL = `vscode://file/${fileURLToPath(import.meta.url)}`
+  const topCategories = categories.filter((c) => !c.parent)
 
   return (
-    <div className="home">
-      <div className="content">
-        <picture>
-          <source srcSet="https://raw.githubusercontent.com/payloadcms/payload/3.x/packages/ui/src/assets/payload-favicon.svg" />
-          <Image
-            alt="Payload Logo"
-            height={65}
-            src="https://raw.githubusercontent.com/payloadcms/payload/3.x/packages/ui/src/assets/payload-favicon.svg"
-            width={65}
-          />
-        </picture>
-        {!user && <h1>Welcome to your new project.</h1>}
-        {user && <h1>Welcome back, {user.email}</h1>}
-        <div className="links">
-          <a
-            className="admin"
-            href={payloadConfig.routes.admin}
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Go to admin panel
-          </a>
-          <a
-            className="docs"
-            href="https://payloadcms.com/docs"
-            rel="noopener noreferrer"
-            target="_blank"
-          >
-            Documentation
-          </a>
-        </div>
-      </div>
-      <div className="footer">
-        <p>Update this page by editing</p>
-        <a className="codeLink" href={fileURL}>
-          <code>app/(frontend)/page.tsx</code>
-        </a>
-      </div>
+    <div>
+      <h1>{settings.companyName}</h1>
+      <p>Plain backend test pages (final design will be applied after approval).</p>
+
+      <form action="/search" method="GET" className="filters">
+        <label>
+          Search products
+          <input name="q" placeholder="Pipe, collar, borewell..." type="search" />
+        </label>
+        <button type="submit">Search</button>
+      </form>
+
+      <section>
+        <h2>
+          Categories (<Link href="/categories">view all</Link>)
+        </h2>
+        {topCategories.length === 0 ? (
+          <p>No categories yet.</p>
+        ) : (
+          <ul>
+            {topCategories.map((cat) => (
+              <li key={cat.id}>
+                <Link href={`/category/${cat.slug}`}>{cat.name}</Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section>
+        <h2>Featured Products</h2>
+        {featured.docs.length === 0 ? (
+          <p>No featured published products yet.</p>
+        ) : (
+          <ul>
+            {featured.docs.map((p) => (
+              <li key={p.id}>
+                <Link href={`/product/${p.slug}`}>{p.name}</Link>
+                {p.shortSpec ? ` — ${p.shortSpec}` : ''}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <section>
+        <h2>Authorized Brands</h2>
+        {brands.length === 0 ? (
+          <p>No authorized brands yet.</p>
+        ) : (
+          <ul>
+            {brands.map((b) => (
+              <li key={b.id}>{b.name}</li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {settings.yards.length > 0 ? (
+        <section>
+          <h2>Yards</h2>
+          <ul>
+            {settings.yards.map((y, idx) => (
+              <li key={y.id ?? idx}>
+                <strong>{y.name}</strong>: {y.address} ({y.phone})
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
     </div>
   )
 }

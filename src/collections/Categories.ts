@@ -1,0 +1,112 @@
+import { APIError, type CollectionConfig, type Where } from 'payload'
+
+import { isAdmin } from '../access'
+import { slugBeforeValidate } from '../lib/slug'
+
+const extractRelationId = (rel: unknown): number | string | null => {
+  if (rel == null) return null
+  if (typeof rel === 'object' && 'id' in rel) {
+    return (rel as { id: number | string }).id
+  }
+  if (typeof rel === 'string' || typeof rel === 'number') return rel
+  return null
+}
+
+export const Categories: CollectionConfig = {
+  slug: 'categories',
+  admin: {
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'slug', 'parent', 'sortOrder'],
+  },
+  defaultSort: 'sortOrder',
+  access: {
+    read: () => true,
+    create: isAdmin,
+    update: isAdmin,
+    delete: isAdmin,
+  },
+  hooks: {
+    beforeValidate: [
+      async ({ data, originalDoc, req }) => {
+        if (!data || !('parent' in data)) return data
+        const parentId = extractRelationId(data.parent)
+        if (parentId == null) return data
+
+        if (originalDoc?.id && String(parentId) === String(originalDoc.id)) {
+          throw new APIError('A category cannot be its own parent.', 400)
+        }
+
+        const parentDoc = await req.payload.findByID({
+          collection: 'categories',
+          id: parentId,
+          depth: 0,
+          overrideAccess: true,
+          req,
+        })
+        if (parentDoc?.parent) {
+          throw new APIError('Categories support only one level of nesting (cannot nest under a subcategory).', 400)
+        }
+
+        if (originalDoc?.id) {
+          const children = await req.payload.count({
+            collection: 'categories',
+            where: { parent: { equals: originalDoc.id } },
+            overrideAccess: true,
+            req,
+          })
+          if (children.totalDocs > 0) {
+            throw new APIError('A category that already has subcategories cannot become a subcategory.', 400)
+          }
+        }
+
+        return data
+      },
+    ],
+  },
+  fields: [
+    {
+      name: 'name',
+      type: 'text',
+      required: true,
+    },
+    {
+      name: 'slug',
+      type: 'text',
+      required: true,
+      unique: true,
+      index: true,
+      hooks: {
+        beforeValidate: [slugBeforeValidate('name')],
+      },
+      admin: {
+        description: 'Auto-generated from name if left blank.',
+      },
+    },
+    {
+      name: 'parent',
+      type: 'relationship',
+      relationTo: 'categories',
+      hasMany: false,
+      filterOptions: ({ id }): Where =>
+        id
+          ? { and: [{ id: { not_equals: id } }, { parent: { exists: false } }] }
+          : { parent: { exists: false } },
+      admin: {
+        description: 'Optional top-level parent category (one level of nesting only).',
+      },
+    },
+    {
+      name: 'image',
+      type: 'upload',
+      relationTo: 'media',
+    },
+    {
+      name: 'sortOrder',
+      type: 'number',
+      defaultValue: 0,
+      admin: {
+        description: 'Lower numbers appear first.',
+      },
+    },
+  ],
+}

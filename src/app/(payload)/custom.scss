@@ -1,0 +1,387 @@
+/* SSE Hardware admin dashboard theme (matched to ssebillsoft.in brand palette) */
+
+:root {
+  --sse-purple: #6b2e8e;
+  --sse-purple-dark: #522372;
+  --sse-purple-deeper: #3c1856;
+  --sse-purple-soft: #f5effa;
+  --sse-orange: #fd4d01;
+  --sse-orange-hover: #dc4300;
+  --sse-orange-active: #b83700;
+  --sse-orange-soft: #fff2ec;
+
+  /* Light theme surfaces with subtle cool-plum neutrals */
+  --theme-bg: #faf8fc;
+  --theme-input-bg: #ffffff;
+  --theme-elevation-0: #ffffff;
+  --theme-elevation-50: #faf8fc;
+  --theme-elevation-100: #f2ecf7;
+  --theme-elevation-150: #e6dcef;
+  --theme-elevation-200: #d9cce6;
+  --theme-border-color: #e4daed;
+  --theme-text: #1e1628;
+}
+
+html[data-theme='dark'] {
+  --theme-bg: #140e1c;
+  --theme-input-bg: #1d1528;
+  --theme-elevation-0: #181122;
+  --theme-elevation-50: #20172d;
+  --theme-elevation-100: #291e3a;
+  --theme-elevation-150: #35274b;
+  --theme-elevation-200: #43325e;
+  --theme-border-color: #35274b;
+  --theme-text: #f5f0fa;
+}
+
+/* Top bar accent mirroring the purple top strip + white header */
+.app-header {
+  border-top: 3px solid var(--sse-purple);
+  border-bottom: 1px solid var(--theme-border-color);
+  background: var(--theme-elevation-0);
+}
+
+/* Sidebar navigation in SSE brand purple */
+.nav {
+  background: var(--sse-purple);
+  border-right: 1px solid var(--sse-purple-dark);
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .nav {
+  background: #221235;
+  border-right: 1px solid var(--theme-border-color);
+}
+
+.nav__header,
+.nav__scroll,
+.nav__wrap {
+  color: #ffffff;
+}
+
+.nav .nav-group__toggle,
+.nav .nav-group__label {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.nav .nav-group__indicator svg .stroke {
+  stroke: rgba(255, 255, 255, 0.72);
+}
+
+.nav a.nav__link,
+.nav .nav__link {
+  color: rgba(255, 255, 255, 0.92);
+  border-radius: var(--style-radius-s);
+  padding: 6px 10px;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.nav a.nav__link:hover,
+.nav a.nav__link:focus-visible {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  text-decoration: none;
+}
+
+.nav .nav__link.active,
+.nav .nav__link:active,
+.nav .nav__link:has(.nav__link-indicator) {
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+}
+
+.nav__link-indicator {
+  background: var(--sse-orange);
+  width: 3px;
+}
+
+.nav .nav__controls svg .stroke,
+.nav .nav__header svg .stroke {
+  stroke: #ffffff;
+}
+
+.nav .nav__controls svg .fill,
+.nav .nav__header svg .fill {
+  fill: #ffffff;
+}
+
+/* Primary CTA buttons in SSE safety orange (keeping disabled muted) */
+.btn--style-primary:not(.btn--disabled) {
+  --color: #ffffff;
+  --bg-color: var(--sse-orange);
+  --hover-bg: var(--sse-orange-hover);
+  --hover-color: #ffffff;
+}
+
+.btn--style-primary:not(.btn--disabled):active {
+  --hover-bg: var(--sse-orange-active);
+  background-color: var(--sse-orange-active);
+  color: #ffffff;
+}
+
+.btn--style-primary.btn--disabled {
+  --bg-color: var(--theme-elevation-150);
+  --color: var(--theme-elevation-500);
+  --hover-bg: var(--theme-elevation-150);
+  --hover-color: var(--theme-elevation-500);
+}
+
+/* Secondary buttons in SSE purple */
+.btn--style-secondary:not(.btn--disabled) {
+  --color: var(--sse-purple);
+  --bg-color: transparent;
+  --btn-border: 1px solid var(--sse-purple);
+  --hover-color: #ffffff;
+  --hover-bg: var(--sse-purple);
+  --hover-btn-border: 1px solid var(--sse-purple);
+}
+
+.btn--style-secondary:not(.btn--disabled):active {
+  --hover-bg: var(--sse-purple-dark);
+  --hover-btn-border: 1px solid var(--sse-purple-dark);
+  background-color: var(--sse-purple-dark);
+  border-color: var(--sse-purple-dark);
+  color: #ffffff;
+}
+
+html[data-theme='dark'] .btn--style-secondary:not(.btn--disabled) {
+  --color: #d9b8f3;
+  --btn-border: 1px solid #9b64c7;
+  --hover-color: #ffffff;
+  --hover-bg: var(--sse-purple);
+  --hover-btn-border: 1px solid var(--sse-purple);
+}
+
+/* Action pill buttons (Create New, Add, etc.) */
+.btn--style-pill:not(.btn--disabled),
+.list-header__create-new-button .pill {
+  --bg-color: var(--sse-orange);
+  --color: #ffffff;
+  --hover-bg: var(--sse-orange-hover);
+  --hover-color: #ffffff;
+  background-color: var(--sse-orange);
+  color: #ffffff;
+}
+
+.btn--style-pill:not(.btn--disabled):hover,
+.btn--style-pill:not(.btn--disabled):focus-visible,
+.list-header__create-new-button:hover .pill,
+.list-header__create-new-button:focus-visible .pill {
+  background-color: var(--sse-orange-hover);
+  color: #ffffff;
+}
+
+.btn--style-pill:not(.btn--disabled):active,
+.list-header__create-new-button:active .pill {
+  background-color: var(--sse-orange-active);
+  color: #ffffff;
+}
+
+/* Dashboard cards & collection tiles */
+.card {
+  border-color: var(--theme-border-color);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.card:hover {
+  border-color: var(--sse-purple);
+  box-shadow: 0 2px 10px rgba(106, 49, 143, 0.12);
+}
+
+html[data-theme='dark'] .card:hover {
+  border-color: var(--sse-orange);
+  box-shadow: 0 2px 12px rgba(251, 74, 4, 0.16);
+}
+
+/* Desktop & table readability */
+.table {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.table tbody tr {
+  transition: background-color 0.1s ease;
+}
+
+.table tbody tr:hover {
+  background-color: var(--sse-purple-soft);
+}
+
+html[data-theme='dark'] .table tbody tr:hover {
+  background-color: rgba(106, 49, 143, 0.22);
+}
+
+/* Focus outlines */
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline-color: var(--sse-purple);
+}
+
+/* Login form layout, brand logo, & password show/hide eye toggle */
+.sse-admin-logo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 18px;
+  border-radius: var(--style-radius-m);
+  background: #ffffff;
+  border: 1px solid var(--theme-border-color);
+}
+
+.sse-admin-logo img {
+  display: block;
+  width: auto;
+  height: 76px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.sse-admin-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+.step-nav__home {
+  width: auto;
+  min-width: 28px;
+  height: 20px;
+}
+
+.sse-nav-brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  border-radius: var(--style-radius-m);
+  background: #ffffff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+  text-decoration: none;
+}
+
+.sse-nav-brand img {
+  display: block;
+  width: auto;
+  height: 46px;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.login__form {
+  width: 100%;
+  max-width: 420px;
+}
+
+.sse-password-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.field-type.password .sse-password-wrap input {
+  padding-right: 42px;
+}
+
+.sse-password-toggle {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--style-radius-s);
+  background: transparent;
+  color: var(--theme-elevation-600);
+  cursor: pointer;
+  transition: color 0.12s ease, background-color 0.12s ease;
+}
+
+.sse-password-toggle:hover,
+.sse-password-toggle:focus-visible {
+  color: var(--sse-purple);
+  background-color: var(--sse-purple-soft);
+}
+
+html[data-theme='dark'] .sse-password-toggle:hover,
+html[data-theme='dark'] .sse-password-toggle:focus-visible {
+  color: #ffffff;
+  background-color: rgba(106, 49, 143, 0.35);
+}
+
+.sse-password-toggle:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Mobile-friendly admin layout (<= 768px) */
+@media (max-width: 768px) {
+  /* Prevent horizontal page overflow and keep controls wrapping cleanly */
+  .template-default,
+  .template-minimal {
+    overflow-x: hidden;
+  }
+
+  .list-header {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .list-header__title-and-actions {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .doc-controls {
+    height: auto;
+    min-height: var(--doc-controls-height);
+    padding-block: 8px;
+  }
+
+  .doc-controls__wrapper {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .doc-controls__controls-wrapper {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* Comfortable tap targets (>= 40px) and 16px inputs to prevent iOS auto-zoom */
+  .btn,
+  .pill {
+    min-height: 40px;
+  }
+
+  .nav a.nav__link,
+  .nav .nav__link {
+    padding: 10px 12px;
+    font-size: 15px;
+  }
+
+  .field-type input,
+  .field-type textarea,
+  .field-type select {
+    font-size: 16px;
+  }
+
+  /* Stack dashboard collection cards cleanly in 1 column on narrow screens */
+  .dashboard__card-list {
+    grid-template-columns: 1fr;
+  }
+
+  /* Ensure tabs scroll horizontally instead of clipping */
+  .tabs-field__tabs {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}

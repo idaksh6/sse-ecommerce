@@ -1,0 +1,57 @@
+import * as migration_20261207_071349_initial from './20261207_071349_initial';
+import * as migration_20261207_071846_user_roles from './20261207_071846_user_roles';
+import * as migration_20261207_084318_media_sizes from './20261207_084318_media_sizes';
+import * as migration_20261207_084752_single_admin_role from './20261207_084752_single_admin_role';
+import * as migration_20261207_085125_categories_and_brands from './20261207_085125_categories_and_brands';
+import * as migration_20261207_090958_products from './20261207_090958_products';
+import * as migration_20261207_091527_site_settings from './20261207_091527_site_settings';
+import * as migration_20261207_092315_access_and_seo from './20261207_092315_access_and_seo';
+import * as migration_20261207_094232_enquiries from './20261207_094232_enquiries';
+
+export const migrations = [
+  {
+    up: migration_20261207_071349_initial.up,
+    down: migration_20261207_071349_initial.down,
+    name: '20261207_071349_initial',
+  },
+  {
+    up: migration_20261207_071846_user_roles.up,
+    down: migration_20261207_071846_user_roles.down,
+    name: '20261207_071846_user_roles',
+  },
+  {
+    up: migration_20261207_084318_media_sizes.up,
+    down: migration_20261207_084318_media_sizes.down,
+    name: '20261207_084318_media_sizes',
+  },
+  {
+    up: migration_20261207_084752_single_admin_role.up,
+    down: migration_20261207_084752_single_admin_role.down,
+    name: '20261207_084752_single_admin_role',
+  },
+  {
+    up: migration_20261207_085125_categories_and_brands.up,
+    down: migration_20261207_085125_categories_and_brands.down,
+    name: '20261207_085125_categories_and_brands',
+  },
+  {
+    up: migration_20261207_090958_products.up,
+    down: migration_20261207_090958_products.down,
+    name: '20261207_090958_products',
+  },
+  {
+    up: migration_20261207_091527_site_settings.up,
+    down: migration_20261207_091527_site_settings.down,
+    name: '20261207_091527_site_settings',
+  },
+  {
+    up: migration_20261207_092315_access_and_seo.up,
+    down: migration_20261207_092315_access_and_seo.down,
+    name: '20261207_092315_access_and_seo',
+  },
+  {
+    up: migration_20261207_094232_enquiries.up,
+    down: migration_20261207_094232_enquiries.down,
+    name: '20261207_094232_enquiries'
+  },
+];
