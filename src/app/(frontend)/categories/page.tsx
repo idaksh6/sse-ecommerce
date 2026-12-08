@@ -1,9 +1,26 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import React from 'react'
 
 import { listCategories } from '@/lib/catalogue'
+import { buildAbsoluteUrl } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
+
+export function generateMetadata(): Metadata {
+  const canonical = buildAbsoluteUrl('/categories')
+  return {
+    title: 'Product Categories | SSE Hardware',
+    description: 'Browse all borewell, MS & GI collar, PVC pipe, and plumbing categories.',
+    alternates: { canonical },
+    openGraph: {
+      title: 'Product Categories | SSE Hardware',
+      description: 'Browse all borewell, MS & GI collar, PVC pipe, and plumbing categories.',
+      url: canonical,
+      type: 'website',
+    },
+  }
+}
 
 export default async function CategoriesPage() {
   const categories = await listCategories()

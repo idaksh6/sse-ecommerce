@@ -17,7 +17,8 @@ export const Enquiries: CollectionConfig = {
   slug: 'enquiries',
   admin: {
     useAsTitle: 'name',
-    defaultColumns: ['referenceCode', 'name', 'mobile', 'place', 'status', 'source', 'createdAt'],
+    defaultColumns: ['referenceCode', 'createdAt', 'name', 'mobile', 'place', 'items', 'status', 'source'],
+    listSearchableFields: ['name', 'mobile', 'referenceCode', 'place'],
   },
   defaultSort: '-createdAt',
   access: {
@@ -48,6 +49,9 @@ export const Enquiries: CollectionConfig = {
       type: 'text',
       unique: true,
       index: true,
+      access: {
+        update: () => false,
+      },
       admin: {
         readOnly: true,
         description: 'Auto-generated enquiry reference number.',
@@ -57,12 +61,18 @@ export const Enquiries: CollectionConfig = {
       name: 'name',
       type: 'text',
       required: true,
+      access: {
+        update: () => false,
+      },
     },
     {
       name: 'mobile',
       type: 'text',
       required: true,
       index: true,
+      access: {
+        update: () => false,
+      },
       validate: (value: string | null | undefined) => {
         if (!value || typeof value !== 'string') return 'Mobile number is required.'
         return isValidIndianMobile(value)
@@ -74,16 +84,40 @@ export const Enquiries: CollectionConfig = {
       name: 'place',
       type: 'text',
       required: true,
+      access: {
+        update: () => false,
+      },
     },
     {
       name: 'note',
       type: 'textarea',
+      access: {
+        update: () => false,
+      },
+    },
+    {
+      name: 'itemsSummary',
+      type: 'ui',
+      admin: {
+        components: {
+          Field: './components/admin/EnquiryItemsSummaryField#EnquiryItemsSummaryField',
+        },
+      },
     },
     {
       name: 'items',
       type: 'array',
       required: true,
       minRows: 1,
+      access: {
+        update: () => false,
+      },
+      admin: {
+        initCollapsed: true,
+        components: {
+          Cell: './components/admin/EnquiryItemsCell#EnquiryItemsCell',
+        },
+      },
       fields: [
         {
           name: 'product',
@@ -119,10 +153,23 @@ export const Enquiries: CollectionConfig = {
       ],
     },
     {
+      name: 'quickContact',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: {
+          Field: './components/admin/EnquiryActionsField#EnquiryActionsField',
+        },
+      },
+    },
+    {
       name: 'source',
       type: 'select',
       required: true,
       defaultValue: 'cart',
+      access: {
+        update: () => false,
+      },
       options: [
         { label: 'Cart', value: 'cart' },
         { label: 'Quick Form', value: 'quick_form' },
@@ -147,6 +194,9 @@ export const Enquiries: CollectionConfig = {
       ],
       admin: {
         position: 'sidebar',
+        components: {
+          Cell: './components/admin/EnquiryStatusCell#EnquiryStatusCell',
+        },
       },
     },
     {

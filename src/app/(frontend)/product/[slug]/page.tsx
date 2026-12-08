@@ -1,15 +1,26 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import React from 'react'
 
 import { AddToCartForm } from '@/components/cart/AddToCartForm'
 import { QuickEnquiryForm } from '@/components/catalogue/QuickEnquiryForm'
+import { JsonLd } from '@/components/seo/JsonLd'
 import { getProductBySlug, getPublicSiteSettings } from '@/lib/catalogue'
+import { buildProductJsonLd } from '@/lib/jsonld'
+import { buildProductMetadata } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
 type PageProps = {
   params: Promise<{ slug: string }>
+}
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { slug } = await params
+  const product = await getProductBySlug(slug)
+  if (!product) return {}
+  return buildProductMetadata(product)
 }
 
 export default async function ProductPage({ params }: PageProps) {
@@ -22,6 +33,8 @@ export default async function ProductPage({ params }: PageProps) {
   if (!product) notFound()
 
   const category = product.category && typeof product.category === 'object' ? product.category : null
+  const parentCategory =
+    category?.parent && typeof category.parent === 'object' ? category.parent : null
   const brand = product.brand && typeof product.brand === 'object' ? product.brand : null
   const images = (product.images ?? []).filter((img) => typeof img === 'object')
   const primaryYard = settings.yards[0]
@@ -34,6 +47,7 @@ export default async function ProductPage({ params }: PageProps) {
 
   return (
     <div>
+      <JsonLd data={buildProductJsonLd(product, category, parentCategory)} />
       <p>
         <Link href="/categories">Categories</Link>
         {category ? (

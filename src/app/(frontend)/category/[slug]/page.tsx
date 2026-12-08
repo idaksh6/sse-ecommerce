@@ -1,17 +1,28 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import React from 'react'
 
 import { ProductFilters } from '@/components/catalogue/ProductFilters'
 import { ProductList } from '@/components/catalogue/ProductList'
+import { JsonLd } from '@/components/seo/JsonLd'
 import { getCategoryBySlug, listBrands, listCategories, queryProducts } from '@/lib/catalogue'
+import { buildCategoryJsonLd } from '@/lib/jsonld'
 import { parseProductFilterParams, type RawSearchParams } from '@/lib/search-params'
+import { buildCategoryMetadata } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
 
 type PageProps = {
   params: Promise<{ slug: string }>
   searchParams: Promise<RawSearchParams>
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params
+  const category = await getCategoryBySlug(slug)
+  if (!category) return {}
+  return buildCategoryMetadata(category)
 }
 
 export default async function CategoryPage({ params, searchParams }: PageProps) {
@@ -34,8 +45,17 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
     return parentId === category.id
   })
 
+  const parentId =
+    category.parent && typeof category.parent === 'object'
+      ? category.parent.id
+      : typeof category.parent === 'number'
+        ? category.parent
+        : null
+  const parentCategory = parentId ? (allCategories.find((c) => c.id === parentId) ?? null) : null
+
   return (
     <div>
+      <JsonLd data={buildCategoryJsonLd(category, parentCategory)} />
       <p>
         <Link href="/categories">All Categories</Link>
       </p>

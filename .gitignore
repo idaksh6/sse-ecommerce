@@ -53,4 +53,6 @@ node_modules/
 .env
 .env*.local
 /media/
+/import/images/*
+!/import/images/.gitkeep
 /.claude/

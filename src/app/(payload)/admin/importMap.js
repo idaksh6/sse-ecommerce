@@ -26,8 +26,13 @@ import { StrikethroughFeatureClient as StrikethroughFeatureClient_e70f5e05f09f93
 import { UnderlineFeatureClient as UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { BoldFeatureClient as BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ItalicFeatureClient as ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
+import { EnquiryItemsSummaryField as EnquiryItemsSummaryField_ee94aff1a909ac37873dccbea312e2ab } from '../../../components/admin/EnquiryItemsSummaryField'
+import { EnquiryItemsCell as EnquiryItemsCell_79dc684321c10932901a964e977dbc3d } from '../../../components/admin/EnquiryItemsCell'
+import { EnquiryActionsField as EnquiryActionsField_88af1c73efdb6ce819c0da60c8cb712c } from '../../../components/admin/EnquiryActionsField'
+import { EnquiryStatusCell as EnquiryStatusCell_03ee10c9b0a2db4f22718c1c6c48c286 } from '../../../components/admin/EnquiryStatusCell'
 import { AdminIcon as AdminIcon_a9476a6fd6a5c40a275ff80f24127c7c } from '../../../components/admin/AdminIcon'
 import { AdminLogo as AdminLogo_56b58cfdfd9d12efeac26d6201d62c94 } from '../../../components/admin/AdminLogo'
+import { EnquiryDashboardWidget as EnquiryDashboardWidget_241c0fc2ed8b0088b474ce53f41922ee } from '../../../components/admin/EnquiryDashboardWidget'
 import { AdminNavLogo as AdminNavLogo_b064213cc5fe33106cdc9e382cad5a7b } from '../../../components/admin/AdminNavLogo'
 import { LoginView as LoginView_1732cc817b3048038c3e58a486fc7be7 } from '../../../components/admin/LoginView'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
@@ -62,8 +67,13 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#UnderlineFeatureClient": UnderlineFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#BoldFeatureClient": BoldFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "@payloadcms/richtext-lexical/client#ItalicFeatureClient": ItalicFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
+  "./components/admin/EnquiryItemsSummaryField#EnquiryItemsSummaryField": EnquiryItemsSummaryField_ee94aff1a909ac37873dccbea312e2ab,
+  "./components/admin/EnquiryItemsCell#EnquiryItemsCell": EnquiryItemsCell_79dc684321c10932901a964e977dbc3d,
+  "./components/admin/EnquiryActionsField#EnquiryActionsField": EnquiryActionsField_88af1c73efdb6ce819c0da60c8cb712c,
+  "./components/admin/EnquiryStatusCell#EnquiryStatusCell": EnquiryStatusCell_03ee10c9b0a2db4f22718c1c6c48c286,
   "./components/admin/AdminIcon#AdminIcon": AdminIcon_a9476a6fd6a5c40a275ff80f24127c7c,
   "./components/admin/AdminLogo#AdminLogo": AdminLogo_56b58cfdfd9d12efeac26d6201d62c94,
+  "./components/admin/EnquiryDashboardWidget#EnquiryDashboardWidget": EnquiryDashboardWidget_241c0fc2ed8b0088b474ce53f41922ee,
   "./components/admin/AdminNavLogo#AdminNavLogo": AdminNavLogo_b064213cc5fe33106cdc9e382cad5a7b,
   "./components/admin/LoginView#LoginView": LoginView_1732cc817b3048038c3e58a486fc7be7,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1

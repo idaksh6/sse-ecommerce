@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 
 import { validateCartAction } from '@/app/(frontend)/cart/actions'
 import { MAX_CART_QTY } from '@/lib/cart'
@@ -14,11 +14,11 @@ export function CartView() {
   const { items, hydrated, updateQty, removeItem, replaceItems, clearCart } = useCart()
   const [notices, setNotices] = useState<string[]>([])
   const [qtyError, setQtyError] = useState<string | null>(null)
-  const [validatedOnce, setValidatedOnce] = useState(false)
+  const validatedOnceRef = useRef(false)
 
   useEffect(() => {
-    if (!hydrated || validatedOnce) return
-    setValidatedOnce(true)
+    if (!hydrated || validatedOnceRef.current) return
+    validatedOnceRef.current = true
     if (items.length === 0) return
 
     let active = true
@@ -35,7 +35,7 @@ export function CartView() {
     return () => {
       active = false
     }
-  }, [hydrated, validatedOnce, items, replaceItems])
+  }, [hydrated, items, replaceItems])
 
   if (!hydrated) {
     return <p>Loading cart...</p>

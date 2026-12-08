@@ -1,6 +1,7 @@
 import type { Payload } from 'payload'
 
 import type { Enquiry } from '@/payload-types'
+import { getSiteUrl } from './seo'
 
 function escapeHtml(value: string): string {
   return value
@@ -11,14 +12,6 @@ function escapeHtml(value: string): string {
     .replace(/'/g, '&#39;')
 }
 
-function getBaseUrl(): string {
-  const configured = process.env.NEXT_PUBLIC_SITE_URL?.trim()
-  if (configured) return configured.replace(/\/+$/, '')
-  const vercelUrl = process.env.VERCEL_URL?.trim()
-  if (vercelUrl) return `https://${vercelUrl.replace(/^https?:\/\//, '').replace(/\/+$/, '')}`
-  return 'http://localhost:3000'
-}
-
 export function buildEnquiryEmailContent(enquiry: Enquiry): {
   subject: string
   html: string
@@ -26,7 +19,7 @@ export function buildEnquiryEmailContent(enquiry: Enquiry): {
   adminUrl: string
 } {
   const ref = enquiry.referenceCode || `SSE-${enquiry.id}`
-  const adminUrl = `${getBaseUrl()}/admin/collections/enquiries/${enquiry.id}`
+  const adminUrl = `${getSiteUrl()}/admin/collections/enquiries/${enquiry.id}`
   const subject = `New Enquiry ${ref} — ${enquiry.name} (${enquiry.mobile})`
 
   const itemRowsHtml = (enquiry.items ?? [])

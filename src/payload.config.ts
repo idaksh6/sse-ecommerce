@@ -23,11 +23,13 @@ export default buildConfig({
     user: Users.slug,
     meta: {
       titleSuffix: ' — SSE Hardware',
+      robots: 'noindex, nofollow',
     },
     importMap: {
       baseDir: path.resolve(dirname),
     },
     components: {
+      beforeDashboard: ['./components/admin/EnquiryDashboardWidget#EnquiryDashboardWidget'],
       beforeNavLinks: ['./components/admin/AdminNavLogo#AdminNavLogo'],
       graphics: {
         Logo: './components/admin/AdminLogo#AdminLogo',

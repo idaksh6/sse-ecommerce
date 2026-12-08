@@ -1,9 +1,19 @@
+import type { Metadata } from 'next'
 import Link from 'next/link'
 import React from 'react'
 
+import { JsonLd } from '@/components/seo/JsonLd'
 import { listBrands, listCategories, getPublicSiteSettings, queryProducts } from '@/lib/catalogue'
+import { buildHomeJsonLd } from '@/lib/jsonld'
+import { buildAbsoluteUrl } from '@/lib/seo'
 
 export const dynamic = 'force-dynamic'
+
+export function generateMetadata(): Metadata {
+  return {
+    alternates: { canonical: buildAbsoluteUrl('/') },
+  }
+}
 
 export default async function HomePage() {
   const [categories, brands, featured, settings] = await Promise.all([
@@ -17,6 +27,7 @@ export default async function HomePage() {
 
   return (
     <div>
+      <JsonLd data={buildHomeJsonLd(settings)} />
       <h1>{settings.companyName}</h1>
       <p>Plain backend test pages (final design will be applied after approval).</p>
 
