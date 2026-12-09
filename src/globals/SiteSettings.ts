@@ -5,51 +5,120 @@ import { isAdmin } from '../access'
 export const SiteSettings: GlobalConfig = {
   slug: 'site-settings',
   label: 'Site Settings',
+  admin: {
+    group: 'Settings & Access',
+    description: 'Company info, GST number, top strip message, enquiry alert email, and yards.',
+  },
   access: {
     read: isAdmin,
     update: isAdmin,
   },
   fields: [
     {
-      name: 'companyName',
-      type: 'text',
-      defaultValue: 'Sri Siddalingeshwara Enterprises',
-      admin: {
-        description: 'Legal/company name shown in footer and structured data.',
-      },
+      type: 'row',
+      fields: [
+        {
+          name: 'companyName',
+          type: 'text',
+          defaultValue: 'Sri Siddalingeshwara Enterprises',
+          admin: {
+            width: '60%',
+            description: 'Legal/company name shown in footer and structured data.',
+          },
+        },
+        {
+          name: 'gstNumber',
+          type: 'text',
+          label: 'GST Number',
+          admin: {
+            width: '40%',
+            placeholder: 'e.g. 29ABCDE1234F1Z5',
+          },
+        },
+      ],
     },
     {
-      name: 'gstNumber',
-      type: 'text',
-      label: 'GST Number',
-    },
-    {
-      name: 'topStripMessage',
-      type: 'text',
-      label: 'Top Strip Message',
-      admin: {
-        description: 'Short announcement shown in the top header strip.',
-      },
-    },
-    {
-      name: 'enquiryEmail',
-      type: 'email',
-      label: 'Enquiry Alert Email',
-      admin: {
-        description: 'Receives email alerts for every customer enquiry.',
-      },
+      type: 'row',
+      fields: [
+        {
+          name: 'topStripMessage',
+          type: 'text',
+          label: 'Top Strip Message',
+          admin: {
+            width: '60%',
+            description: 'Short announcement shown in the top header strip.',
+          },
+        },
+        {
+          name: 'enquiryEmail',
+          type: 'email',
+          label: 'Enquiry Alert Email',
+          admin: {
+            width: '40%',
+            description: 'Receives email alerts for every customer enquiry.',
+          },
+        },
+      ],
     },
     {
       name: 'yards',
       type: 'array',
+      labels: {
+        singular: 'Yard',
+        plural: 'Yards',
+      },
+      admin: {
+        initCollapsed: true,
+        description: 'Add your yards/branches shown in the footer and thank-you page.',
+        components: {
+          RowLabel: './components/admin/AdminRowLabels#YardRowLabel',
+        },
+      },
       fields: [
         {
-          name: 'name',
-          type: 'text',
-          required: true,
-          admin: {
-            description: 'e.g. KR Nagar Yard, Mysore Yard',
-          },
+          type: 'row',
+          fields: [
+            {
+              name: 'name',
+              type: 'text',
+              required: true,
+              admin: {
+                width: '50%',
+                description: 'e.g. Head Office — K.R. Nagar, Mysore Branch',
+              },
+            },
+            {
+              name: 'timings',
+              type: 'text',
+              admin: {
+                width: '50%',
+                description: 'e.g. Mon–Sat · 9:00 AM – 7:00 PM',
+              },
+            },
+          ],
+        },
+        {
+          type: 'row',
+          fields: [
+            {
+              name: 'phone',
+              type: 'text',
+              required: true,
+              admin: {
+                width: '50%',
+                placeholder: 'e.g. 9449775846',
+              },
+            },
+            {
+              name: 'whatsapp',
+              type: 'text',
+              label: 'WhatsApp Number',
+              admin: {
+                width: '50%',
+                placeholder: 'e.g. 9449775846',
+              },
+            },
+          ],
         },
         {
           name: 'address',
@@ -57,26 +126,12 @@ export const SiteSettings: GlobalConfig = {
           required: true,
         },
         {
-          name: 'phone',
-          type: 'text',
-          required: true,
-        },
-        {
-          name: 'whatsapp',
-          type: 'text',
-          label: 'WhatsApp Number',
-        },
-        {
-          name: 'timings',
-          type: 'text',
-          admin: {
-            description: 'e.g. Mon–Sat 9:00 AM – 7:00 PM',
-          },
-        },
-        {
           name: 'mapLink',
           type: 'text',
           label: 'Google Maps Link',
+          admin: {
+            placeholder: 'https://maps.google.com/...',
+          },
           validate: (value: string | null | undefined) => {
             if (!value || !value.trim()) return true
             return /^https?:\/\/.+/i.test(value.trim())

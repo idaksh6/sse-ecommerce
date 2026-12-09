@@ -1,25 +1,53 @@
-import type { Metadata } from 'next'
-import Link from 'next/link'
+import type { Metadata, Viewport } from 'next'
+import { Bricolage_Grotesque, IBM_Plex_Mono, Plus_Jakarta_Sans } from 'next/font/google'
 import React from 'react'
 
-import { CartLink } from '@/components/cart/CartLink'
 import { CartProvider } from '@/components/cart/CartProvider'
-import { getPublicSiteSettings } from '@/lib/catalogue'
+import { SiteShell } from '@/components/layout/SiteShell'
+import { ToastProvider } from '@/components/ui/ToastProvider'
+import { getPublicSiteSettings, listCategories } from '@/lib/catalogue'
 import { buildAbsoluteUrl, getSiteUrl } from '@/lib/seo'
 import './styles.css'
 
 export const dynamic = 'force-dynamic'
+
+const bricolage = Bricolage_Grotesque({
+  subsets: ['latin'],
+  weight: ['600', '700', '800'],
+  variable: '--font-bricolage',
+  display: 'swap',
+})
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-jakarta',
+  display: 'swap',
+})
+
+const plexMono = IBM_Plex_Mono({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-plex-mono',
+  display: 'swap',
+})
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+}
 
 export function generateMetadata(): Metadata {
   return {
     metadataBase: new URL(getSiteUrl()),
     title: 'SSE Hardware — Sri Siddalingeshwara Enterprises',
     description:
-      'Borewell casing pipes, MS & GI collars, PVC pipes, and plumbing supplies — Sri Siddalingeshwara Enterprises.',
+      'Borewell MS & GI casing pipes, collars, PVC pipes and fittings under one roof — K.R. Nagar & Mysore.',
     openGraph: {
       title: 'SSE Hardware — Sri Siddalingeshwara Enterprises',
       description:
-        'Borewell casing pipes, MS & GI collars, PVC pipes, and plumbing supplies.',
+        'Borewell MS & GI casing pipes, collars, PVC pipes and fittings under one roof.',
       url: getSiteUrl(),
       type: 'website',
       images: [{ url: buildAbsoluteUrl('/sse-logo.png'), alt: 'SSE Hardware' }],
@@ -28,27 +56,31 @@ export function generateMetadata(): Metadata {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const settings = await getPublicSiteSettings()
+  const [settings, categories] = await Promise.all([
+    getPublicSiteSettings(),
+    listCategories(),
+  ])
+
+  const navCategories = categories.map((c) => ({ name: c.name, slug: c.slug }))
 
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      className={`${bricolage.variable} ${jakarta.variable} ${plexMono.variable}`}
+    >
+      <head>
+        <link
+          rel="stylesheet"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,400,0..1,0&display=block"
+        />
+      </head>
       <body>
         <CartProvider>
-          {settings.topStripMessage ? (
-            <div className="top-strip">{settings.topStripMessage}</div>
-          ) : null}
-          <header>
-            <nav>
-              <strong>
-                <Link href="/">{settings.companyName}</Link>
-              </strong>
-              <Link href="/categories">Categories</Link>
-              <Link href="/search">Search</Link>
-              <CartLink />
-              <Link href="/admin">Admin</Link>
-            </nav>
-          </header>
-          <main>{children}</main>
+          <ToastProvider>
+            <SiteShell settings={settings} categories={navCategories}>
+              {children}
+            </SiteShell>
+          </ToastProvider>
         </CartProvider>
       </body>
     </html>

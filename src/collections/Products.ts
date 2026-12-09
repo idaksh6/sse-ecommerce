@@ -47,8 +47,10 @@ const validateRate: NumberFieldSingleValidation = (value, { data, operation }) =
 export const Products: CollectionConfig = {
   slug: 'products',
   admin: {
+    group: 'Catalogue',
+    description: 'Pipes, collars, fittings, size variants, and INR rates.',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'category', 'brand', '_status', 'inStock', 'featured'],
+    defaultColumns: ['name', 'category', 'brand', 'sizes', '_status', 'inStock', 'featured'],
   },
   defaultSort: '-createdAt',
   versions: {
@@ -71,7 +73,10 @@ export const Products: CollectionConfig = {
 
         if (Array.isArray(sizes)) {
           for (const row of sizes) {
-            if (row?.rate != null && (typeof row.rate !== 'number' || Number.isNaN(row.rate) || row.rate < 0)) {
+            if (
+              row?.rate != null &&
+              (typeof row.rate !== 'number' || Number.isNaN(row.rate) || row.rate < 0)
+            ) {
               throw new APIError('Size rate must be 0 or greater.', 400)
             }
             if (!callForRate && (row?.rate === null || row?.rate === undefined)) {
@@ -88,118 +93,190 @@ export const Products: CollectionConfig = {
   },
   fields: [
     {
-      name: 'name',
-      type: 'text',
-      required: true,
-    },
-    {
-      name: 'slug',
-      type: 'text',
-      required: true,
-      unique: true,
-      index: true,
-      hooks: {
-        beforeValidate: [slugBeforeValidate('name')],
-      },
-      admin: {
-        description: 'Auto-generated from name if left blank.',
-      },
-    },
-    {
-      name: 'category',
-      type: 'relationship',
-      relationTo: 'categories',
-      required: true,
-      hasMany: false,
-    },
-    {
-      name: 'brand',
-      type: 'relationship',
-      relationTo: 'brands',
-      hasMany: false,
-    },
-    {
-      name: 'images',
-      type: 'upload',
-      relationTo: 'media',
-      hasMany: true,
-    },
-    {
-      name: 'shortSpec',
-      type: 'text',
-      admin: {
-        description: 'Short one-line specification shown on product cards.',
-      },
-    },
-    {
-      name: 'description',
-      type: 'richText',
-    },
-    {
-      name: 'callForRate',
-      type: 'checkbox',
-      defaultValue: false,
-      label: 'Call for rate',
-      admin: {
-        description: 'When enabled, size rates are optional and customers see "Call for rate".',
-      },
-    },
-    {
-      name: 'sizes',
-      type: 'array',
-      required: true,
-      minRows: 1,
-      fields: [
+      type: 'tabs',
+      tabs: [
         {
-          name: 'size',
-          type: 'text',
-          required: true,
-          admin: {
-            description: 'e.g. 6 inch, 110 mm, 1.5 inch',
-          },
+          label: 'Product Details',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'name',
+                  type: 'text',
+                  required: true,
+                  admin: { width: '60%' },
+                },
+                {
+                  name: 'slug',
+                  type: 'text',
+                  required: true,
+                  unique: true,
+                  index: true,
+                  hooks: {
+                    beforeValidate: [slugBeforeValidate('name')],
+                  },
+                  admin: {
+                    width: '40%',
+                    description: 'Auto-generated from name if left blank.',
+                  },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'category',
+                  type: 'relationship',
+                  relationTo: 'categories',
+                  required: true,
+                  hasMany: false,
+                  admin: { width: '50%' },
+                },
+                {
+                  name: 'brand',
+                  type: 'relationship',
+                  relationTo: 'brands',
+                  hasMany: false,
+                  admin: { width: '50%' },
+                },
+              ],
+            },
+            {
+              name: 'shortSpec',
+              type: 'text',
+              admin: {
+                description: 'Short one-line specification shown on product cards.',
+              },
+            },
+            {
+              name: 'images',
+              type: 'upload',
+              relationTo: 'media',
+              hasMany: true,
+            },
+            {
+              name: 'description',
+              type: 'richText',
+            },
+          ],
         },
         {
-          name: 'classOrThickness',
-          type: 'text',
-          label: 'Class / Thickness',
-          admin: {
-            description: 'e.g. Heavy, Class B, 4.5 mm, Schedule 40',
-          },
+          label: 'Sizes & Rates',
+          fields: [
+            {
+              name: 'callForRate',
+              type: 'checkbox',
+              defaultValue: false,
+              label: 'Call for rate',
+              admin: {
+                description:
+                  'When enabled, size rates are optional and customers see "Call for rate".',
+              },
+            },
+            {
+              name: 'sizes',
+              type: 'array',
+              required: true,
+              minRows: 1,
+              labels: {
+                singular: 'Size Variant',
+                plural: 'Size Variants',
+              },
+              admin: {
+                components: {
+                  Cell: './components/admin/ProductSizesCell#ProductSizesCell',
+                  RowLabel: './components/admin/AdminRowLabels#ProductSizeRowLabel',
+                },
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'size',
+                      type: 'text',
+                      required: true,
+                      admin: {
+                        width: '28%',
+                        description: 'e.g. 6 inch, 110 mm',
+                      },
+                    },
+                    {
+                      name: 'classOrThickness',
+                      type: 'text',
+                      label: 'Class / Thickness',
+                      admin: {
+                        width: '28%',
+                        description: 'e.g. Heavy, Class B, 4.5 mm',
+                      },
+                    },
+                    {
+                      name: 'rate',
+                      type: 'number',
+                      min: 0,
+                      admin: {
+                        width: '22%',
+                        description: 'INR (unless Call for rate)',
+                      },
+                      validate: validateRate,
+                    },
+                    {
+                      name: 'unit',
+                      type: 'select',
+                      required: true,
+                      defaultValue: 'per piece',
+                      options: UNIT_OPTIONS,
+                      admin: { width: '22%' },
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
         },
         {
-          name: 'rate',
-          type: 'number',
-          min: 0,
-          admin: {
-            description: 'Required unless "Call for rate" is checked.',
-          },
-          validate: validateRate,
-        },
-        {
-          name: 'unit',
-          type: 'select',
-          required: true,
-          defaultValue: 'per piece',
-          options: UNIT_OPTIONS,
+          label: 'Visibility & Tags',
+          fields: [
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'inStock',
+                  type: 'checkbox',
+                  defaultValue: true,
+                  label: 'In stock',
+                  admin: {
+                    width: '50%',
+                    components: {
+                      Cell: './components/admin/ProductStockCell#ProductStockCell',
+                    },
+                  },
+                },
+                {
+                  name: 'featured',
+                  type: 'checkbox',
+                  defaultValue: false,
+                  label: 'Featured on homepage',
+                  admin: {
+                    width: '50%',
+                    components: {
+                      Cell: './components/admin/ProductFeaturedCell#ProductFeaturedCell',
+                    },
+                  },
+                },
+              ],
+            },
+            {
+              name: 'tags',
+              type: 'select',
+              hasMany: true,
+              options: TAG_OPTIONS,
+            },
+          ],
         },
       ],
-    },
-    {
-      name: 'inStock',
-      type: 'checkbox',
-      defaultValue: true,
-      label: 'In stock',
-    },
-    {
-      name: 'featured',
-      type: 'checkbox',
-      defaultValue: false,
-    },
-    {
-      name: 'tags',
-      type: 'select',
-      hasMany: true,
-      options: TAG_OPTIONS,
     },
   ],
 }

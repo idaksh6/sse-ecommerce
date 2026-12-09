@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import React from 'react'
 
 import { ProductFilters } from '@/components/catalogue/ProductFilters'
 import { ProductList } from '@/components/catalogue/ProductList'
-import { listBrands, queryProducts } from '@/lib/catalogue'
+import { getPublicSiteSettings, listBrands, queryProducts } from '@/lib/catalogue'
 import { parseProductFilterParams, type RawSearchParams } from '@/lib/search-params'
 import { buildSearchMetadata } from '@/lib/seo'
 
@@ -23,13 +24,42 @@ export default async function SearchPage({ searchParams }: PageProps) {
   const rawSearch = await searchParams
   const { query, values } = parseProductFilterParams(rawSearch)
 
-  const [brands, products] = await Promise.all([listBrands(), queryProducts(query)])
+  const [brands, products, settings] = await Promise.all([
+    listBrands(),
+    queryProducts(query),
+    getPublicSiteSettings(),
+  ])
+  const primaryYard = settings.yards[0]
 
   return (
-    <div>
-      <h1>Search Products</h1>
-      <ProductFilters action="/search" brands={brands} showSearch values={values} />
-      <ProductList basePath="/search" queryParams={values} result={products} />
-    </div>
+    <>
+      <section className="inner-hero">
+        <div className="container">
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span>Search</span>
+          </nav>
+          <h1>Search Products</h1>
+          <p className="inner-hero-sub">
+            {values.q
+              ? `Showing results for "${values.q}"`
+              : 'Filter by brand, size, stock availability, or specification.'}
+          </p>
+        </div>
+      </section>
+
+      <section className="section section--cream">
+        <div className="container">
+          <ProductFilters action="/search" brands={brands} showSearch values={values} />
+          <ProductList
+            basePath="/search"
+            queryParams={values}
+            result={products}
+            whatsappPhone={primaryYard?.whatsapp || primaryYard?.phone}
+          />
+        </div>
+      </section>
+    </>
   )
 }

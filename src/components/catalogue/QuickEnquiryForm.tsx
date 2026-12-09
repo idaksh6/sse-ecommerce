@@ -88,74 +88,93 @@ export function QuickEnquiryForm({
   }
 
   return (
-    <div>
+    <div className="form-stack">
       {waHref || telHref ? (
-        <p>
+        <div className="btn-row">
           {waHref ? (
-            <>
-              <a href={waHref} rel="noopener noreferrer" target="_blank">
-                Enquire on WhatsApp
-              </a>{' '}
-            </>
+            <a className="btn btn-wa btn-sm" href={waHref} rel="noopener noreferrer" target="_blank">
+              <span className="ms" aria-hidden="true">
+                chat
+              </span>
+              Enquire on WhatsApp
+            </a>
           ) : null}
-          {telHref ? <a href={telHref}>Call {primaryPhone}</a> : null}
-        </p>
+          {telHref ? (
+            <a className="btn btn-white btn-sm" href={telHref}>
+              <span className="ms" aria-hidden="true">
+                call
+              </span>
+              Call {primaryPhone}
+            </a>
+          ) : null}
+        </div>
       ) : null}
 
-      <form noValidate onSubmit={handleSubmit}>
-          {formError ? <p role="alert">{formError}</p> : null}
+      <form className="form-stack" noValidate onSubmit={handleSubmit}>
+        {formError ? (
+          <p className="form-alert" role="alert">
+            {formError}
+          </p>
+        ) : null}
 
-          <p>
-            <label>
+        <div className="form-grid-2">
+          <div className="field-group">
+            <label className="field-label" htmlFor="quick-size">
               Size *
-              <br />
-              <select onChange={(e) => setSelectedSize(e.target.value)} value={activeSize.size}>
-                {sizes.map((s) => (
-                  <option key={s.size} value={s.size}>
-                    {s.size}
-                    {s.classOrThickness ? ` (${s.classOrThickness})` : ''}
-                    {callForRate || s.rate == null ? ' — Call for rate' : ` — ₹${s.rate} ${s.unit}`}
-                  </option>
-                ))}
-              </select>
             </label>
-          </p>
+            <select
+              className="field-select"
+              id="quick-size"
+              onChange={(e) => setSelectedSize(e.target.value)}
+              value={activeSize.size}
+            >
+              {sizes.map((s) => (
+                <option key={s.size} value={s.size}>
+                  {s.size}
+                  {s.classOrThickness ? ` (${s.classOrThickness})` : ''}
+                  {callForRate || s.rate == null ? ' — Call for rate' : ` — ₹${s.rate} ${s.unit}`}
+                </option>
+              ))}
+            </select>
+          </div>
 
-          <p>
-            <label>
+          <div className="field-group">
+            <label className="field-label" htmlFor="quick-qty">
               Quantity *
-              <br />
-              <input
-                max={MAX_CART_QTY}
-                min={1}
-                onChange={(e) => setQty(Math.max(1, Math.floor(Number(e.target.value) || 1)))}
-                step={1}
-                type="number"
-                value={qty}
-              />
             </label>
-          </p>
+            <input
+              className="field-input"
+              id="quick-qty"
+              max={MAX_CART_QTY}
+              min={1}
+              onChange={(e) => setQty(Math.max(1, Math.floor(Number(e.target.value) || 1)))}
+              step={1}
+              type="number"
+              value={qty}
+            />
+          </div>
+        </div>
 
-          <EnquiryContactFields
-            fieldErrors={fieldErrors}
-            mobile={mobile}
-            name={name}
-            note={note}
-            onMobileChange={setMobile}
-            onNameChange={setName}
-            onNoteChange={setNote}
-            onPlaceChange={setPlace}
-            onWebsiteChange={setWebsite}
-            place={place}
-            website={website}
-          />
+        <EnquiryContactFields
+          fieldErrors={fieldErrors}
+          mobile={mobile}
+          name={name}
+          note={note}
+          onMobileChange={setMobile}
+          onNameChange={setName}
+          onNoteChange={setNote}
+          onPlaceChange={setPlace}
+          onWebsiteChange={setWebsite}
+          place={place}
+          website={website}
+        />
 
-          <p>
-            <button disabled={submitting} type="submit">
-              {submitting ? 'Submitting...' : 'Send Quick Enquiry'}
-            </button>
-          </p>
-        </form>
+        <div className="btn-row">
+          <button className="btn btn-orange btn-sm" disabled={submitting} type="submit">
+            {submitting ? 'Submitting...' : 'Send Quick Enquiry'}
+          </button>
+        </div>
+      </form>
     </div>
   )
 }

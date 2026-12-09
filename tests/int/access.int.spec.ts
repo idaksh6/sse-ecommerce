@@ -357,4 +357,24 @@ describe('Access control rules across all collections and globals', () => {
     })
     expect(updated.topStripMessage).toBe(`Test Strip ${suffix}`)
   })
+
+  it('site-content global: public cannot read or update; Admin can read and update', async () => {
+    await expect(
+      payload.findGlobal({ slug: 'site-content', overrideAccess: false }),
+    ).rejects.toThrow()
+    await expect(
+      payload.updateGlobal({
+        slug: 'site-content',
+        data: { stripBanner: { heading: 'Hacked' } },
+        overrideAccess: false,
+      }),
+    ).rejects.toThrow()
+
+    const content = await payload.findGlobal({
+      slug: 'site-content',
+      overrideAccess: false,
+      user: adminUser,
+    })
+    expect(content).toBeTruthy()
+  })
 })

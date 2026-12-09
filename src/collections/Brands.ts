@@ -6,6 +6,8 @@ import { slugBeforeValidate } from '../lib/slug'
 export const Brands: CollectionConfig = {
   slug: 'brands',
   admin: {
+    group: 'Catalogue',
+    description: 'Partner brands and Authorized Brands marquee logos.',
     useAsTitle: 'name',
     defaultColumns: ['name', 'slug', 'showInAuthorizedBrands'],
   },
@@ -18,22 +20,29 @@ export const Brands: CollectionConfig = {
   },
   fields: [
     {
-      name: 'name',
-      type: 'text',
-      required: true,
-    },
-    {
-      name: 'slug',
-      type: 'text',
-      required: true,
-      unique: true,
-      index: true,
-      hooks: {
-        beforeValidate: [slugBeforeValidate('name')],
-      },
-      admin: {
-        description: 'Auto-generated from name if left blank.',
-      },
+      type: 'row',
+      fields: [
+        {
+          name: 'name',
+          type: 'text',
+          required: true,
+          admin: { width: '55%' },
+        },
+        {
+          name: 'slug',
+          type: 'text',
+          required: true,
+          unique: true,
+          index: true,
+          hooks: {
+            beforeValidate: [slugBeforeValidate('name')],
+          },
+          admin: {
+            width: '45%',
+            description: 'Auto-generated from name if left blank.',
+          },
+        },
+      ],
     },
     {
       name: 'logo',

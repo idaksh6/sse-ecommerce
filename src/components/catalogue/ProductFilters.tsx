@@ -22,7 +22,12 @@ export function ProductFilters({ action, brands, showSearch, values }: ProductFi
       {showSearch ? (
         <label>
           Search
-          <input defaultValue={values.q ?? ''} name="q" placeholder="Name, spec, tag..." type="search" />
+          <input
+            defaultValue={values.q ?? ''}
+            name="q"
+            placeholder="Name, spec, tag..."
+            type="search"
+          />
         </label>
       ) : null}
 
@@ -61,8 +66,14 @@ export function ProductFilters({ action, brands, showSearch, values }: ProductFi
         </select>
       </label>
 
-      <button type="submit">Apply</button>
-      <Link href={action}>Reset</Link>
+      <div className="filter-actions">
+        <button className="btn btn-orange btn-sm" type="submit">
+          Apply
+        </button>
+        <Link className="btn btn-white btn-sm" href={action}>
+          Reset
+        </Link>
+      </div>
     </form>
   )
 }

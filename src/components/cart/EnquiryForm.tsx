@@ -52,11 +52,22 @@ export function EnquiryForm({ items, onSuccess }: EnquiryFormProps) {
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit}>
+    <form className="panel-card panel-card--blush form-stack" noValidate onSubmit={handleSubmit}>
       <h2>Send Enquiry</h2>
+      <p className="spec">
+        Enter your contact details and our yard supervisor will call back with current rates.
+      </p>
 
-      {formError ? <p role="alert">{formError}</p> : null}
-      {fieldErrors.items ? <p role="alert">{fieldErrors.items}</p> : null}
+      {formError ? (
+        <p className="form-alert" role="alert">
+          {formError}
+        </p>
+      ) : null}
+      {fieldErrors.items ? (
+        <p className="form-alert" role="alert">
+          {fieldErrors.items}
+        </p>
+      ) : null}
 
       <EnquiryContactFields
         fieldErrors={fieldErrors}
@@ -72,11 +83,11 @@ export function EnquiryForm({ items, onSuccess }: EnquiryFormProps) {
         website={website}
       />
 
-      <p>
-        <button disabled={submitting} type="submit">
+      <div className="btn-row">
+        <button className="btn btn-orange" disabled={submitting} type="submit">
           {submitting ? 'Submitting...' : 'Submit Enquiry'}
         </button>
-      </p>
+      </div>
     </form>
   )
 }

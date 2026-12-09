@@ -30,7 +30,7 @@ export function EnquiryContactFields({
   onWebsiteChange,
 }: EnquiryContactFieldsProps) {
   return (
-    <>
+    <div className="form-stack">
       <div
         aria-hidden="true"
         style={{ position: 'absolute', left: '-9999px', width: 0, height: 0, overflow: 'hidden' }}
@@ -48,32 +48,36 @@ export function EnquiryContactFields({
         </label>
       </div>
 
-      <p>
-        <label>
-          Name *
-          <br />
+      <div className="form-grid-2">
+        <div className="field-group">
+          <label className="field-label" htmlFor="enq-name">
+            Name *
+          </label>
           <input
+            className="field-input"
+            id="enq-name"
             maxLength={60}
             name="name"
             onChange={(e) => onNameChange(e.target.value)}
+            placeholder="Your full name"
             required
             type="text"
             value={name}
           />
-        </label>
-        {fieldErrors.name ? (
-          <>
-            <br />
-            <small role="alert">{fieldErrors.name}</small>
-          </>
-        ) : null}
-      </p>
+          {fieldErrors.name ? (
+            <small className="field-error" role="alert">
+              {fieldErrors.name}
+            </small>
+          ) : null}
+        </div>
 
-      <p>
-        <label>
-          Mobile (10-digit Indian) *
-          <br />
+        <div className="field-group">
+          <label className="field-label" htmlFor="enq-mobile">
+            Mobile (10-digit Indian) *
+          </label>
           <input
+            className="field-input"
+            id="enq-mobile"
             name="mobile"
             onChange={(e) => onMobileChange(e.target.value)}
             placeholder="e.g. 9876543210"
@@ -81,55 +85,56 @@ export function EnquiryContactFields({
             type="tel"
             value={mobile}
           />
-        </label>
-        {fieldErrors.mobile ? (
-          <>
-            <br />
-            <small role="alert">{fieldErrors.mobile}</small>
-          </>
-        ) : null}
-      </p>
+          {fieldErrors.mobile ? (
+            <small className="field-error" role="alert">
+              {fieldErrors.mobile}
+            </small>
+          ) : null}
+        </div>
+      </div>
 
-      <p>
-        <label>
+      <div className="field-group">
+        <label className="field-label" htmlFor="enq-place">
           Place / Town *
-          <br />
-          <input
-            maxLength={100}
-            name="place"
-            onChange={(e) => onPlaceChange(e.target.value)}
-            required
-            type="text"
-            value={place}
-          />
         </label>
+        <input
+          className="field-input"
+          id="enq-place"
+          maxLength={100}
+          name="place"
+          onChange={(e) => onPlaceChange(e.target.value)}
+          placeholder="e.g. K.R. Nagar, Mysore, Mandya"
+          required
+          type="text"
+          value={place}
+        />
         {fieldErrors.place ? (
-          <>
-            <br />
-            <small role="alert">{fieldErrors.place}</small>
-          </>
+          <small className="field-error" role="alert">
+            {fieldErrors.place}
+          </small>
         ) : null}
-      </p>
+      </div>
 
-      <p>
-        <label>
+      <div className="field-group">
+        <label className="field-label" htmlFor="enq-note">
           Note (optional)
-          <br />
-          <textarea
-            maxLength={500}
-            name="note"
-            onChange={(e) => onNoteChange(e.target.value)}
-            rows={3}
-            value={note}
-          />
         </label>
+        <textarea
+          className="field-textarea"
+          id="enq-note"
+          maxLength={500}
+          name="note"
+          onChange={(e) => onNoteChange(e.target.value)}
+          placeholder="Delivery location, required length, or site details..."
+          rows={3}
+          value={note}
+        />
         {fieldErrors.note ? (
-          <>
-            <br />
-            <small role="alert">{fieldErrors.note}</small>
-          </>
+          <small className="field-error" role="alert">
+            {fieldErrors.note}
+          </small>
         ) : null}
-      </p>
-    </>
+      </div>
+    </div>
   )
 }

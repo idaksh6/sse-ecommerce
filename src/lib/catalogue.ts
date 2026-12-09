@@ -1,7 +1,7 @@
 import { getPayload, type Where } from 'payload'
 
 import config from '@/payload.config'
-import type { Brand, Category, Product, SiteSetting } from '@/payload-types'
+import type { Brand, Category, Media, Product, SiteSetting } from '@/payload-types'
 
 const PRODUCT_TAGS = [
   'borewell',
@@ -37,11 +37,51 @@ export type PaginatedProducts = {
   hasPrevPage: boolean
 }
 
+export type PublicHeroSlide = {
+  id?: string | null
+  imageUrl: string
+  imageAlt: string
+  chip: string | null
+  heading: string
+  headingAccent: string | null
+  subtitle: string | null
+  primaryButtonLabel: string | null
+  primaryButtonLink: string | null
+  secondaryButtonLabel: string | null
+  secondaryButtonLink: string | null
+  trustBullets: string[]
+}
+
+export type PublicStripBanner = {
+  imageUrl: string | null
+  imageAlt: string | null
+  chip: string | null
+  heading: string | null
+  buttonLabel: string | null
+  buttonLink: string | null
+}
+
+export type PublicPvcBanner = {
+  imageUrl: string | null
+  imageAlt: string | null
+  chip: string | null
+  heading: string | null
+  subtitle: string | null
+  buttonLabel: string | null
+  buttonLink: string | null
+}
+
 export type PublicSiteSettings = {
   companyName: string
   gstNumber: string | null
   topStripMessage: string | null
   yards: NonNullable<SiteSetting['yards']>
+}
+
+export type PublicSiteContent = {
+  heroSlides: PublicHeroSlide[]
+  stripBanner: PublicStripBanner | null
+  pvcBanner: PublicPvcBanner | null
 }
 
 const getClient = () => getPayload({ config })
@@ -208,6 +248,14 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   return res.docs[0] ?? null
 }
 
+function resolveMediaUrl(rel: number | Media | null | undefined): { url: string | null; alt: string | null } {
+  if (!rel || typeof rel !== 'object') return { url: null, alt: null }
+  return {
+    url: rel.sizes?.large?.url || rel.url || null,
+    alt: rel.alt || null,
+  }
+}
+
 /** Reads public Site Settings fields on the server (never exposes enquiryEmail). */
 export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
   const payload = await getClient()
@@ -221,5 +269,72 @@ export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
     gstNumber: doc.gstNumber ?? null,
     topStripMessage: doc.topStripMessage ?? null,
     yards: doc.yards ?? [],
+  }
+}
+
+/** Reads public Site Content (hero slides and promo banners) on the server. */
+export async function getPublicSiteContent(): Promise<PublicSiteContent> {
+  const payload = await getClient()
+  const doc = await payload.findGlobal({
+    slug: 'site-content',
+    depth: 2,
+    overrideAccess: true,
+  })
+
+  const heroSlides: PublicHeroSlide[] = (doc.heroSlides ?? [])
+    .filter((slide) => slide.isActive !== false)
+    .slice(0, 5)
+    .map((slide): PublicHeroSlide | null => {
+      const media = resolveMediaUrl(slide.image)
+      if (!media.url) return null
+      return {
+        id: slide.id ?? null,
+        imageUrl: media.url,
+        imageAlt: media.alt || slide.heading,
+        chip: slide.chip?.trim() || null,
+        heading: slide.heading,
+        headingAccent: slide.headingAccent?.trim() || null,
+        subtitle: slide.subtitle?.trim() || null,
+        primaryButtonLabel: slide.primaryButtonLabel?.trim() || null,
+        primaryButtonLink: slide.primaryButtonLink?.trim() || null,
+        secondaryButtonLabel: slide.secondaryButtonLabel?.trim() || null,
+        secondaryButtonLink: slide.secondaryButtonLink?.trim() || null,
+        trustBullets: (slide.trustBullets ?? [])
+          .map((b) => b.label?.trim())
+          .filter((l): l is string => Boolean(l))
+          .slice(0, 3),
+      }
+    })
+    .filter((s): s is PublicHeroSlide => s !== null)
+
+  const stripMedia = resolveMediaUrl(doc.stripBanner?.image)
+  const stripBanner: PublicStripBanner | null = doc.stripBanner
+    ? {
+        imageUrl: stripMedia.url,
+        imageAlt: stripMedia.alt,
+        chip: doc.stripBanner.chip?.trim() || null,
+        heading: doc.stripBanner.heading?.trim() || null,
+        buttonLabel: doc.stripBanner.buttonLabel?.trim() || null,
+        buttonLink: doc.stripBanner.buttonLink?.trim() || null,
+      }
+    : null
+
+  const pvcMedia = resolveMediaUrl(doc.pvcBanner?.image)
+  const pvcBanner: PublicPvcBanner | null = doc.pvcBanner
+    ? {
+        imageUrl: pvcMedia.url,
+        imageAlt: pvcMedia.alt,
+        chip: doc.pvcBanner.chip?.trim() || null,
+        heading: doc.pvcBanner.heading?.trim() || null,
+        subtitle: doc.pvcBanner.subtitle?.trim() || null,
+        buttonLabel: doc.pvcBanner.buttonLabel?.trim() || null,
+        buttonLink: doc.pvcBanner.buttonLink?.trim() || null,
+      }
+    : null
+
+  return {
+    heroSlides,
+    stripBanner,
+    pvcBanner,
   }
 }

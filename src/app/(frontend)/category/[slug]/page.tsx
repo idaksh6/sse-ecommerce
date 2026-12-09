@@ -6,7 +6,13 @@ import React from 'react'
 import { ProductFilters } from '@/components/catalogue/ProductFilters'
 import { ProductList } from '@/components/catalogue/ProductList'
 import { JsonLd } from '@/components/seo/JsonLd'
-import { getCategoryBySlug, listBrands, listCategories, queryProducts } from '@/lib/catalogue'
+import {
+  getCategoryBySlug,
+  getPublicSiteSettings,
+  listBrands,
+  listCategories,
+  queryProducts,
+} from '@/lib/catalogue'
 import { buildCategoryJsonLd } from '@/lib/jsonld'
 import { parseProductFilterParams, type RawSearchParams } from '@/lib/search-params'
 import { buildCategoryMetadata } from '@/lib/seo'
@@ -18,7 +24,11 @@ type PageProps = {
   searchParams: Promise<RawSearchParams>
 }
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>
+}): Promise<Metadata> {
   const { slug } = await params
   const category = await getCategoryBySlug(slug)
   if (!category) return {}
@@ -33,10 +43,11 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
   if (!category) notFound()
 
   const { query, values } = parseProductFilterParams(rawSearch)
-  const [brands, allCategories, products] = await Promise.all([
+  const [brands, allCategories, products, settings] = await Promise.all([
     listBrands(),
     listCategories(),
     queryProducts({ ...query, categorySlug: category.slug }),
+    getPublicSiteSettings(),
   ])
 
   const subcategories = allCategories.filter((c) => {
@@ -52,31 +63,53 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
         ? category.parent
         : null
   const parentCategory = parentId ? (allCategories.find((c) => c.id === parentId) ?? null) : null
+  const primaryYard = settings.yards[0]
 
   return (
-    <div>
+    <>
       <JsonLd data={buildCategoryJsonLd(category, parentCategory)} />
-      <p>
-        <Link href="/categories">All Categories</Link>
-      </p>
-      <h1>{category.name}</h1>
 
-      {subcategories.length > 0 ? (
-        <ul>
-          {subcategories.map((sub) => (
-            <li key={sub.id}>
-              <Link href={`/category/${sub.slug}`}>{sub.name}</Link>
-            </li>
-          ))}
-        </ul>
-      ) : null}
+      <section className="inner-hero">
+        <div className="container">
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/categories">All Categories</Link>
+            {parentCategory ? (
+              <>
+                <span aria-hidden="true">/</span>
+                <Link href={`/category/${parentCategory.slug}`}>{parentCategory.name}</Link>
+              </>
+            ) : null}
+            <span aria-hidden="true">/</span>
+            <span>{category.name}</span>
+          </nav>
 
-      <ProductFilters action={`/category/${category.slug}`} brands={brands} values={values} />
-      <ProductList
-        basePath={`/category/${category.slug}`}
-        queryParams={values}
-        result={products}
-      />
-    </div>
+          <h1>{category.name}</h1>
+
+          {subcategories.length > 0 ? (
+            <div className="subcat-pills">
+              {subcategories.map((sub) => (
+                <Link className="pill-link" href={`/category/${sub.slug}`} key={sub.id}>
+                  {sub.name}
+                </Link>
+              ))}
+            </div>
+          ) : null}
+        </div>
+      </section>
+
+      <section className="section section--cream">
+        <div className="container">
+          <ProductFilters action={`/category/${category.slug}`} brands={brands} values={values} />
+          <ProductList
+            basePath={`/category/${category.slug}`}
+            queryParams={values}
+            result={products}
+            whatsappPhone={primaryYard?.whatsapp || primaryYard?.phone}
+          />
+        </div>
+      </section>
+    </>
   )
 }

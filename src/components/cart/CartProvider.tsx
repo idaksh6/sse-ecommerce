@@ -140,3 +140,7 @@ export function useCart(): CartContextValue {
   }
   return ctx
 }
+
+export function useOptionalCart(): CartContextValue | null {
+  return useContext(CartContext)
+}

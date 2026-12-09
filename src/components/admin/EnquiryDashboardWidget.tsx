@@ -31,8 +31,14 @@ export async function EnquiryDashboardWidget({ payload: providedPayload }: Widge
           <Link className="sse-dash-btn sse-dash-btn--primary" href="/admin/collections/products/create">
             + Add Product
           </Link>
+          <Link className="sse-dash-btn sse-dash-btn--secondary" href="/admin/collections/products">
+            Products
+          </Link>
           <Link className="sse-dash-btn sse-dash-btn--secondary" href="/admin/collections/enquiries">
             All Enquiries
+          </Link>
+          <Link className="sse-dash-btn sse-dash-btn--secondary" href="/admin/globals/site-content">
+            Site Content
           </Link>
           <Link className="sse-dash-btn sse-dash-btn--secondary" href="/admin/globals/site-settings">
             Site Settings

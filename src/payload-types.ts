@@ -99,9 +99,11 @@ export interface Config {
   fallbackLocale: null;
   globals: {
     'site-settings': SiteSetting;
+    'site-content': SiteContent;
   };
   globalsSelect: {
     'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
+    'site-content': SiteContentSelect<false> | SiteContentSelect<true>;
   };
   locale: null;
   widgets: {
@@ -132,6 +134,8 @@ export interface UserAuthOperations {
   };
 }
 /**
+ * Staff admin accounts with full backend access.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "users".
  */
@@ -159,6 +163,8 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Product photos, brand logos, and homepage banner images.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "media".
  */
@@ -207,6 +213,8 @@ export interface Media {
   };
 }
 /**
+ * Organize products into categories and optional subcategories.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "categories".
  */
@@ -221,11 +229,11 @@ export interface Category {
    * Optional top-level parent category (one level of nesting only).
    */
   parent?: (number | null) | Category;
-  image?: (number | null) | Media;
   /**
    * Lower numbers appear first.
    */
   sortOrder?: number | null;
+  image?: (number | null) | Media;
   meta?: {
     title?: string | null;
     description?: string | null;
@@ -238,6 +246,8 @@ export interface Category {
   createdAt: string;
 }
 /**
+ * Partner brands and Authorized Brands marquee logos.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "brands".
  */
@@ -254,6 +264,8 @@ export interface Brand {
   createdAt: string;
 }
 /**
+ * Pipes, collars, fittings, size variants, and INR rates.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "products".
  */
@@ -266,11 +278,11 @@ export interface Product {
   slug: string;
   category: number | Category;
   brand?: (number | null) | Brand;
-  images?: (number | Media)[] | null;
   /**
    * Short one-line specification shown on product cards.
    */
   shortSpec?: string | null;
+  images?: (number | Media)[] | null;
   description?: {
     root: {
       type: string;
@@ -292,15 +304,15 @@ export interface Product {
   callForRate?: boolean | null;
   sizes: {
     /**
-     * e.g. 6 inch, 110 mm, 1.5 inch
+     * e.g. 6 inch, 110 mm
      */
     size: string;
     /**
-     * e.g. Heavy, Class B, 4.5 mm, Schedule 40
+     * e.g. Heavy, Class B, 4.5 mm
      */
     classOrThickness?: string | null;
     /**
-     * Required unless "Call for rate" is checked.
+     * INR (unless Call for rate)
      */
     rate?: number | null;
     unit: 'per piece' | 'per metre' | 'per kg' | 'per length';
@@ -322,6 +334,8 @@ export interface Product {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Customer quote requests from Cart and Product pages.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "enquiries".
  */
@@ -542,8 +556,8 @@ export interface CategoriesSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
   parent?: T;
-  image?: T;
   sortOrder?: T;
+  image?: T;
   meta?:
     | T
     | {
@@ -575,8 +589,8 @@ export interface ProductsSelect<T extends boolean = true> {
   slug?: T;
   category?: T;
   brand?: T;
-  images?: T;
   shortSpec?: T;
+  images?: T;
   description?: T;
   callForRate?: T;
   sizes?:
@@ -680,6 +694,8 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * Company info, GST number, top strip message, enquiry alert email, and yards.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-settings".
  */
@@ -698,23 +714,103 @@ export interface SiteSetting {
    * Receives email alerts for every customer enquiry.
    */
   enquiryEmail?: string | null;
+  /**
+   * Add your yards/branches shown in the footer and thank-you page.
+   */
   yards?:
     | {
         /**
-         * e.g. KR Nagar Yard, Mysore Yard
+         * e.g. Head Office — K.R. Nagar, Mysore Branch
          */
         name: string;
-        address: string;
-        phone: string;
-        whatsapp?: string | null;
         /**
-         * e.g. Mon–Sat 9:00 AM – 7:00 PM
+         * e.g. Mon–Sat · 9:00 AM – 7:00 PM
          */
         timings?: string | null;
+        phone: string;
+        whatsapp?: string | null;
+        address: string;
         mapLink?: string | null;
         id?: string | null;
       }[]
     | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Manage homepage hero slides (max 5) and promotional banners.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-content".
+ */
+export interface SiteContent {
+  id: number;
+  /**
+   * Maximum 5 slides. Images must be landscape, at least 1200×500 px (recommended 1280×720 px), and under 2 MB.
+   */
+  heroSlides?:
+    | {
+        isActive?: boolean | null;
+        /**
+         * e.g. All under one roof
+         */
+        chip?: string | null;
+        /**
+         * Landscape banner image: min 1200×500 px, recommended 1280×720 px (16:9), max 2 MB (JPG/PNG/WebP).
+         */
+        image: number | Media;
+        /**
+         * Main slide headline, e.g. Trusted Borewell MS & GI Casing Pipes
+         */
+        heading: string;
+        /**
+         * Phrase inside heading to highlight in orange, e.g. MS & GI
+         */
+        headingAccent?: string | null;
+        /**
+         * Short description shown below the headline.
+         */
+        subtitle?: string | null;
+        /**
+         * Defaults to Enquiry Now if blank
+         */
+        primaryButtonLabel?: string | null;
+        /**
+         * e.g. /categories, #categories, or https://wa.me/...
+         */
+        primaryButtonLink?: string | null;
+        secondaryButtonLabel?: string | null;
+        secondaryButtonLink?: string | null;
+        trustBullets?:
+          | {
+              label: string;
+              id?: string | null;
+            }[]
+          | null;
+        id?: string | null;
+      }[]
+    | null;
+  stripBanner?: {
+    /**
+     * Wide landscape banner: min 1200×250 px, recommended 1800×350 px, max 2 MB.
+     */
+    image?: (number | null) | Media;
+    chip?: string | null;
+    heading?: string | null;
+    buttonLabel?: string | null;
+    buttonLink?: string | null;
+  };
+  pvcBanner?: {
+    /**
+     * Wide landscape banner: min 1200×250 px, recommended 2000×520 px, max 2 MB.
+     */
+    image?: (number | null) | Media;
+    chip?: string | null;
+    heading?: string | null;
+    subtitle?: string | null;
+    buttonLabel?: string | null;
+    buttonLink?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -731,12 +827,61 @@ export interface SiteSettingsSelect<T extends boolean = true> {
     | T
     | {
         name?: T;
-        address?: T;
+        timings?: T;
         phone?: T;
         whatsapp?: T;
-        timings?: T;
+        address?: T;
         mapLink?: T;
         id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-content_select".
+ */
+export interface SiteContentSelect<T extends boolean = true> {
+  heroSlides?:
+    | T
+    | {
+        isActive?: T;
+        chip?: T;
+        image?: T;
+        heading?: T;
+        headingAccent?: T;
+        subtitle?: T;
+        primaryButtonLabel?: T;
+        primaryButtonLink?: T;
+        secondaryButtonLabel?: T;
+        secondaryButtonLink?: T;
+        trustBullets?:
+          | T
+          | {
+              label?: T;
+              id?: T;
+            };
+        id?: T;
+      };
+  stripBanner?:
+    | T
+    | {
+        image?: T;
+        chip?: T;
+        heading?: T;
+        buttonLabel?: T;
+        buttonLink?: T;
+      };
+  pvcBanner?:
+    | T
+    | {
+        image?: T;
+        chip?: T;
+        heading?: T;
+        subtitle?: T;
+        buttonLabel?: T;
+        buttonLink?: T;
       };
   updatedAt?: T;
   createdAt?: T;

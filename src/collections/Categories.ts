@@ -15,6 +15,8 @@ const extractRelationId = (rel: unknown): number | string | null => {
 export const Categories: CollectionConfig = {
   slug: 'categories',
   admin: {
+    group: 'Catalogue',
+    description: 'Organize products into categories and optional subcategories.',
     useAsTitle: 'name',
     defaultColumns: ['name', 'slug', 'parent', 'sortOrder'],
   },
@@ -65,48 +67,62 @@ export const Categories: CollectionConfig = {
   },
   fields: [
     {
-      name: 'name',
-      type: 'text',
-      required: true,
+      type: 'row',
+      fields: [
+        {
+          name: 'name',
+          type: 'text',
+          required: true,
+          admin: { width: '55%' },
+        },
+        {
+          name: 'slug',
+          type: 'text',
+          required: true,
+          unique: true,
+          index: true,
+          hooks: {
+            beforeValidate: [slugBeforeValidate('name')],
+          },
+          admin: {
+            width: '45%',
+            description: 'Auto-generated from name if left blank.',
+          },
+        },
+      ],
     },
     {
-      name: 'slug',
-      type: 'text',
-      required: true,
-      unique: true,
-      index: true,
-      hooks: {
-        beforeValidate: [slugBeforeValidate('name')],
-      },
-      admin: {
-        description: 'Auto-generated from name if left blank.',
-      },
-    },
-    {
-      name: 'parent',
-      type: 'relationship',
-      relationTo: 'categories',
-      hasMany: false,
-      filterOptions: ({ id }): Where =>
-        id
-          ? { and: [{ id: { not_equals: id } }, { parent: { exists: false } }] }
-          : { parent: { exists: false } },
-      admin: {
-        description: 'Optional top-level parent category (one level of nesting only).',
-      },
+      type: 'row',
+      fields: [
+        {
+          name: 'parent',
+          type: 'relationship',
+          relationTo: 'categories',
+          hasMany: false,
+          filterOptions: ({ id }): Where =>
+            id
+              ? { and: [{ id: { not_equals: id } }, { parent: { exists: false } }] }
+              : { parent: { exists: false } },
+          admin: {
+            width: '65%',
+            description: 'Optional top-level parent category (one level of nesting only).',
+          },
+        },
+        {
+          name: 'sortOrder',
+          type: 'number',
+          defaultValue: 0,
+          admin: {
+            width: '35%',
+            description: 'Lower numbers appear first.',
+          },
+        },
+      ],
     },
     {
       name: 'image',
       type: 'upload',
       relationTo: 'media',
-    },
-    {
-      name: 'sortOrder',
-      type: 'number',
-      defaultValue: 0,
-      admin: {
-        description: 'Lower numbers appear first.',
-      },
     },
   ],
 }

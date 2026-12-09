@@ -38,13 +38,17 @@ export function CartView() {
   }, [hydrated, items, replaceItems])
 
   if (!hydrated) {
-    return <p>Loading cart...</p>
+    return (
+      <div className="empty-state">
+        <p>Loading cart...</p>
+      </div>
+    )
   }
 
   return (
-    <div>
+    <div className="form-stack">
       {notices.length > 0 ? (
-        <div role="status">
+        <div className="form-alert" role="status">
           <p>
             <strong>Notice:</strong>
           </p>
@@ -56,108 +60,128 @@ export function CartView() {
         </div>
       ) : null}
 
-      {qtyError ? <p role="alert">{qtyError}</p> : null}
+      {qtyError ? (
+        <p className="form-alert" role="alert">
+          {qtyError}
+        </p>
+      ) : null}
 
       {items.length === 0 ? (
-        <div>
+        <div className="empty-state">
           <p>Your enquiry cart is empty.</p>
-          <p>
-            <Link href="/categories">Browse categories</Link>
-          </p>
+          <Link className="btn btn-orange btn-sm" href="/categories">
+            Browse categories
+          </Link>
         </div>
       ) : (
-        <div>
-          <table>
-            <thead>
-              <tr>
-                <th>Product</th>
-                <th>Size</th>
-                <th>Rate</th>
-                <th>Qty</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item) => (
-                <tr key={`${item.productId}-${item.size}`}>
-                  <td>
-                    {item.slug ? (
-                      <Link href={`/product/${item.slug}`}>{item.name}</Link>
-                    ) : (
-                      item.name
-                    )}
-                  </td>
-                  <td>{item.size}</td>
-                  <td>
-                    {item.callForRate || item.rate == null
-                      ? 'Call for rate'
-                      : `₹${item.rate} ${item.unit}`}
-                  </td>
-                  <td>
-                    <button
-                      disabled={item.qty <= 1}
-                      onClick={() => {
-                        setQtyError(updateQty(item.productId, item.size, item.qty - 1))
-                      }}
-                      type="button"
-                    >
-                      -
-                    </button>{' '}
-                    <input
-                      aria-label={`Quantity for ${item.name} (${item.size})`}
-                      max={MAX_CART_QTY}
-                      min={1}
-                      onChange={(e) => {
-                        const val = Number(e.target.value)
-                        if (!Number.isInteger(val) || val < 1) {
-                          setQtyError('Quantity must be at least 1.')
-                          return
-                        }
-                        setQtyError(updateQty(item.productId, item.size, val))
-                      }}
-                      style={{ width: '70px' }}
-                      type="number"
-                      value={item.qty}
-                    />{' '}
-                    <button
-                      disabled={item.qty >= MAX_CART_QTY}
-                      onClick={() => {
-                        setQtyError(updateQty(item.productId, item.size, item.qty + 1))
-                      }}
-                      type="button"
-                    >
-                      +
-                    </button>
-                  </td>
-                  <td>
-                    <button
-                      onClick={() => {
-                        setQtyError(null)
-                        removeItem(item.productId, item.size)
-                      }}
-                      type="button"
-                    >
-                      Remove
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="cart-layout">
+          <div className="panel-card">
+            <h2>Selected Items ({items.length})</h2>
+            <div className="table-scroll">
+              <table className="data-table">
+                <thead>
+                  <tr>
+                    <th>Product</th>
+                    <th>Size</th>
+                    <th>Rate</th>
+                    <th>Qty</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((item) => (
+                    <tr key={`${item.productId}-${item.size}`}>
+                      <td>
+                        {item.slug ? (
+                          <Link className="footer-map-link" href={`/product/${item.slug}`}>
+                            {item.name}
+                          </Link>
+                        ) : (
+                          item.name
+                        )}
+                      </td>
+                      <td>{item.size}</td>
+                      <td className="rate-cell">
+                        {item.callForRate || item.rate == null
+                          ? 'Call for rate'
+                          : `₹${item.rate} ${item.unit}`}
+                      </td>
+                      <td>
+                        <div className="qty-stepper">
+                          <button
+                            className="qty-btn"
+                            disabled={item.qty <= 1}
+                            onClick={() => {
+                              setQtyError(updateQty(item.productId, item.size, item.qty - 1))
+                            }}
+                            type="button"
+                            aria-label={`Decrease quantity for ${item.name}`}
+                          >
+                            -
+                          </button>
+                          <input
+                            aria-label={`Quantity for ${item.name} (${item.size})`}
+                            className="qty-input"
+                            max={MAX_CART_QTY}
+                            min={1}
+                            onChange={(e) => {
+                              const val = Number(e.target.value)
+                              if (!Number.isInteger(val) || val < 1) {
+                                setQtyError('Quantity must be at least 1.')
+                                return
+                              }
+                              setQtyError(updateQty(item.productId, item.size, val))
+                            }}
+                            type="number"
+                            value={item.qty}
+                          />
+                          <button
+                            className="qty-btn"
+                            disabled={item.qty >= MAX_CART_QTY}
+                            onClick={() => {
+                              setQtyError(updateQty(item.productId, item.size, item.qty + 1))
+                            }}
+                            type="button"
+                            aria-label={`Increase quantity for ${item.name}`}
+                          >
+                            +
+                          </button>
+                        </div>
+                      </td>
+                      <td>
+                        <button
+                          className="btn-link-danger"
+                          onClick={() => {
+                            setQtyError(null)
+                            removeItem(item.productId, item.size)
+                          }}
+                          type="button"
+                        >
+                          Remove
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-          <p>
-            <button
-              onClick={() => {
-                setQtyError(null)
-                clearCart()
-              }}
-              type="button"
-            >
-              Clear cart
-            </button>
-          </p>
-
-          <hr />
+            <div className="btn-row">
+              <button
+                className="btn btn-white btn-sm"
+                onClick={() => {
+                  setQtyError(null)
+                  clearCart()
+                }}
+                type="button"
+              >
+                Clear cart
+              </button>
+              <Link className="btn btn-white btn-sm" href="/categories">
+                Add more items
+              </Link>
+            </div>
+          </div>
 
           <EnquiryForm
             items={items}

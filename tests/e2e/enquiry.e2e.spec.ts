@@ -204,7 +204,7 @@ test.describe('End-to-end enquiry flow', () => {
     await expect(page).toHaveURL(/\/thank-you\?ref=SSE-/, { timeout: 20000 })
     const refText = await page.locator('code').first().textContent()
     expect(refText).toMatch(/^SSE-\d{8}-[A-F0-9]{4}$/)
-    await expect(page.getByText('9449775846')).toBeVisible()
+    await expect(page.locator('#main').getByText('9449775846')).toBeVisible()
     await expect(page.getByRole('link', { name: 'Cart (0)' })).toBeVisible()
 
     // 5. Log into /admin/login (testing password eye toggle) and verify enquiry in admin

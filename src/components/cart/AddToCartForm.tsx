@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import React, { useState } from 'react'
 
+import { useOptionalToast } from '@/components/ui/ToastProvider'
 import { MAX_CART_QTY } from '@/lib/cart'
 import { useCart } from './CartProvider'
 
@@ -29,6 +30,7 @@ export function AddToCartForm({
   sizes,
 }: AddToCartFormProps) {
   const { addItem } = useCart()
+  const toast = useOptionalToast()
   const [selectedSize, setSelectedSize] = useState(sizes[0]?.size ?? '')
   const [qtyInput, setQtyInput] = useState('1')
   const [error, setError] = useState<string | null>(null)
@@ -59,50 +61,68 @@ export function AddToCartForm({
       qty: parsedQty,
     })
     setAdded(true)
+    toast?.showToast(`${name} (${activeSize.size}) added to cart`)
   }
 
   return (
-    <form className="filters" onSubmit={handleSubmit}>
-      <label>
-        Size
-        <select
-          onChange={(e) => {
-            setSelectedSize(e.target.value)
-            setAdded(false)
-          }}
-          value={activeSize.size}
-        >
-          {sizes.map((s) => (
-            <option key={s.size} value={s.size}>
-              {s.size}
-              {s.classOrThickness ? ` (${s.classOrThickness})` : ''}
-              {callForRate || s.rate == null ? ' — Call for rate' : ` — ₹${s.rate} ${s.unit}`}
-            </option>
-          ))}
-        </select>
-      </label>
+    <form className="form-stack" onSubmit={handleSubmit}>
+      <div className="form-grid-2">
+        <div className="field-group">
+          <label htmlFor="add-size">Size</label>
+          <select
+            className="field-select"
+            id="add-size"
+            onChange={(e) => {
+              setSelectedSize(e.target.value)
+              setAdded(false)
+            }}
+            value={activeSize.size}
+          >
+            {sizes.map((s) => (
+              <option key={s.size} value={s.size}>
+                {s.size}
+                {s.classOrThickness ? ` (${s.classOrThickness})` : ''}
+                {callForRate || s.rate == null ? ' — Call for rate' : ` — ₹${s.rate} ${s.unit}`}
+              </option>
+            ))}
+          </select>
+        </div>
 
-      <label>
-        Quantity
-        <input
-          max={MAX_CART_QTY}
-          min={1}
-          onChange={(e) => {
-            setQtyInput(e.target.value)
-            setError(null)
-            setAdded(false)
-          }}
-          step={1}
-          type="number"
-          value={qtyInput}
-        />
-      </label>
+        <div className="field-group">
+          <label htmlFor="add-qty">Quantity</label>
+          <input
+            className="field-input"
+            id="add-qty"
+            max={MAX_CART_QTY}
+            min={1}
+            onChange={(e) => {
+              setQtyInput(e.target.value)
+              setError(null)
+              setAdded(false)
+            }}
+            step={1}
+            type="number"
+            value={qtyInput}
+          />
+        </div>
+      </div>
 
-      <button type="submit">Add to Enquiry Cart</button>
+      <div className="btn-row">
+        <button className="btn btn-orange btn-sm" type="submit">
+          <span className="ms" aria-hidden="true">
+            shopping_cart
+          </span>
+          Add to Enquiry Cart
+        </button>
+      </div>
 
-      {error ? <p role="alert">{error}</p> : null}
+      {error ? (
+        <p className="form-alert" role="alert">
+          {error}
+        </p>
+      ) : null}
       {added ? (
-        <span>
+        <span className="form-success">
           Added to cart. <Link href="/cart">View cart</Link>
         </span>
       ) : null}

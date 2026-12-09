@@ -656,3 +656,181 @@ html[data-theme='dark'] .sse-dash-btn--secondary {
     flex: 1 1 auto;
   }
 }
+
+/* =========================================================
+   Usability & layout polish (forms, tabs, rows, dashboard)
+   ========================================================= */
+
+/* Keep edit forms at a comfortable reading width instead of 1400px ribbons */
+.document-fields__main > .render-fields,
+.document-fields__main > .tabs-field {
+  max-width: 1060px;
+}
+
+/* Clearer labels, helper hints, and inputs */
+.field-label {
+  font-weight: 600;
+  color: var(--theme-text);
+  margin-bottom: 6px;
+}
+
+.field-description {
+  font-size: 12.5px;
+  color: var(--theme-elevation-600);
+  margin-top: 5px;
+}
+
+.field-type.text input,
+.field-type.email input,
+.field-type.number input,
+.field-type.textarea textarea,
+.rs__control {
+  border-radius: 8px;
+  border-color: var(--theme-border-color);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.field-type.text input:focus,
+.field-type.email input:focus,
+.field-type.number input:focus,
+.field-type.textarea textarea:focus {
+  border-color: var(--sse-purple);
+  box-shadow: 0 0 0 3px rgba(107, 46, 142, 0.12);
+}
+
+/* Horizontal field rows with clean breathing room */
+.render-fields > .field-type.row {
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+/* Tabs bar polish */
+.tabs-field__tabs {
+  gap: 6px;
+  border-bottom: 1px solid var(--theme-border-color);
+  margin-bottom: 22px;
+  padding-bottom: 2px;
+}
+
+.tabs-field__tab-button {
+  padding: 9px 14px;
+  border-radius: 8px 8px 0 0;
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--theme-elevation-600);
+}
+
+.tabs-field__tab-button--active {
+  color: var(--sse-purple);
+  background: var(--sse-purple-soft);
+  border-bottom: 2px solid var(--sse-purple);
+}
+
+html[data-theme='dark'] .tabs-field__tab-button--active {
+  color: #ffffff;
+  background: rgba(107, 46, 142, 0.28);
+}
+
+/* Array items & group cards */
+.array-field__draggable-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.collapsible {
+  border-radius: 10px;
+  border: 1px solid var(--theme-border-color);
+  background: var(--theme-elevation-0);
+  box-shadow: 0 1px 3px rgba(30, 22, 40, 0.04);
+}
+
+.collapsible__header-wrap {
+  background: var(--theme-elevation-50);
+  border-radius: 10px 10px 0 0;
+}
+
+.group-field {
+  padding: 18px 20px;
+  border-radius: 12px;
+  border: 1px solid var(--theme-border-color);
+  background: var(--theme-elevation-0);
+  box-shadow: 0 1px 3px rgba(30, 22, 40, 0.04);
+  margin-bottom: 18px;
+}
+
+/* Meaningful array row labels & active/hidden pills */
+.sse-row-label {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 13.5px;
+}
+
+.sse-row-label__sub {
+  color: var(--theme-elevation-600);
+  font-weight: 500;
+}
+
+.sse-row-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.sse-row-badge.is-active {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid rgba(4, 120, 87, 0.25);
+}
+
+.sse-row-badge.is-muted {
+  background: var(--theme-elevation-100);
+  color: var(--theme-elevation-600);
+  border: 1px solid var(--theme-border-color);
+}
+
+/* Dashboard collection cards & groups */
+.dashboard__group {
+  margin-bottom: 28px;
+}
+
+.dashboard__label {
+  font-size: 13px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--sse-purple);
+  margin-bottom: 12px;
+}
+
+html[data-theme='dark'] .dashboard__label {
+  color: #d9b8f3;
+}
+
+.card {
+  border-radius: 12px;
+  background: var(--theme-elevation-0);
+  box-shadow: 0 1px 3px rgba(30, 22, 40, 0.05);
+}
+
+/* Cleaner list table headers */
+.table thead th {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--theme-elevation-600);
+  background: var(--theme-elevation-50);
+  border-bottom: 1px solid var(--theme-border-color);
+}
+
+.table tbody td {
+  padding-top: 12px;
+  padding-bottom: 12px;
+  vertical-align: middle;
+}

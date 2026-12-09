@@ -16,6 +16,8 @@ function generateReferenceCode(): string {
 export const Enquiries: CollectionConfig = {
   slug: 'enquiries',
   admin: {
+    group: 'Enquiries',
+    description: 'Customer quote requests from Cart and Product pages.',
     useAsTitle: 'name',
     defaultColumns: ['referenceCode', 'createdAt', 'name', 'mobile', 'place', 'items', 'status', 'source'],
     listSearchableFields: ['name', 'mobile', 'referenceCode', 'place'],
@@ -45,48 +47,62 @@ export const Enquiries: CollectionConfig = {
   },
   fields: [
     {
-      name: 'referenceCode',
-      type: 'text',
-      unique: true,
-      index: true,
-      access: {
-        update: () => false,
-      },
-      admin: {
-        readOnly: true,
-        description: 'Auto-generated enquiry reference number.',
-      },
+      type: 'row',
+      fields: [
+        {
+          name: 'referenceCode',
+          type: 'text',
+          unique: true,
+          index: true,
+          access: {
+            update: () => false,
+          },
+          admin: {
+            width: '40%',
+            readOnly: true,
+            description: 'Auto-generated enquiry reference number.',
+          },
+        },
+        {
+          name: 'name',
+          type: 'text',
+          required: true,
+          access: {
+            update: () => false,
+          },
+          admin: { width: '60%' },
+        },
+      ],
     },
     {
-      name: 'name',
-      type: 'text',
-      required: true,
-      access: {
-        update: () => false,
-      },
-    },
-    {
-      name: 'mobile',
-      type: 'text',
-      required: true,
-      index: true,
-      access: {
-        update: () => false,
-      },
-      validate: (value: string | null | undefined) => {
-        if (!value || typeof value !== 'string') return 'Mobile number is required.'
-        return isValidIndianMobile(value)
-          ? true
-          : 'Enter a valid 10-digit Indian mobile number starting with 6–9.'
-      },
-    },
-    {
-      name: 'place',
-      type: 'text',
-      required: true,
-      access: {
-        update: () => false,
-      },
+      type: 'row',
+      fields: [
+        {
+          name: 'mobile',
+          type: 'text',
+          required: true,
+          index: true,
+          access: {
+            update: () => false,
+          },
+          admin: { width: '50%' },
+          validate: (value: string | null | undefined) => {
+            if (!value || typeof value !== 'string') return 'Mobile number is required.'
+            return isValidIndianMobile(value)
+              ? true
+              : 'Enter a valid 10-digit Indian mobile number starting with 6–9.'
+          },
+        },
+        {
+          name: 'place',
+          type: 'text',
+          required: true,
+          access: {
+            update: () => false,
+          },
+          admin: { width: '50%' },
+        },
+      ],
     },
     {
       name: 'note',

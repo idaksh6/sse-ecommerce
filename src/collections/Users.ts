@@ -5,6 +5,8 @@ import { isAdmin } from '../access'
 export const Users: CollectionConfig = {
   slug: 'users',
   admin: {
+    group: 'Settings & Access',
+    description: 'Staff admin accounts with full backend access.',
     useAsTitle: 'email',
     defaultColumns: ['name', 'email'],
   },

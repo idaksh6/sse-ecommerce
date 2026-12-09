@@ -1,0 +1,38 @@
+name,category,brand,spec,size,classOrThickness,rate,unit,callForRate,inStock,featured,tags,images
+MS Borewell Casing Pipe,MS Casing Pipes,RK Steel,IS 4270 heavy duty MS casing pipe | 20ft length,5 inch,4.5 mm,3850,per length,no,yes,yes,"borewell, ms","prod-ms-casing.jpg, cat-ms-casing.jpg"
+MS Borewell Casing Pipe,,,,6 inch,5.0 mm,4450,per length,no,yes,yes,,
+MS Borewell Casing Pipe,,,,7 inch,4.5 mm,4850,per length,no,yes,yes,,
+MS Borewell Casing Pipe,,,,8 inch,5.4 mm,5650,per length,no,yes,yes,,
+GI Casing Pipe Class B,GI Casing Pipes,Tata Pipes,ISI marked hot-dip galvanized zinc 360g casing pipe,5 inch,Class B,4950,per length,no,yes,yes,"borewell, gi","prod-gi-casing.jpg, cat-gi-casing.jpg"
+GI Casing Pipe Class B,,,,6 inch,Class B,5920,per length,no,yes,yes,,
+GI Casing Pipe Class B,,,,7 inch,Class B,6850,per length,no,yes,yes,,
+Borewell Slotted Screen Pipe,MS Casing Pipes,Jain Tubes,Precision 0.75mm slot MS borewell filter screen 20ft,6 inch,Slot 0.75 mm,4600,per length,no,yes,yes,"borewell, ms",product-slotted-screen.jpg
+Borewell Slotted Screen Pipe,,,,7 inch,Slot 0.75 mm,5200,per length,no,yes,yes,,
+Borewell Slotted Screen Pipe,,,,8 inch,Slot 1.00 mm,5950,per length,no,yes,yes,,
+Heavy Threaded MS Collar,MS & GI Collars,RK Steel,Machined seamless steel socket coupling for deep borewells,6 inch,Heavy,580,per piece,no,yes,yes,"borewell, collar, ms","prod-ms-collar-7.jpg, product-ms-collar.jpg"
+Heavy Threaded MS Collar,,,,7 inch,Heavy,680,per piece,no,yes,yes,,
+Heavy Threaded MS Collar,,,,8 inch,Heavy,820,per piece,no,yes,yes,,
+GI Threaded Collar Coupling,MS & GI Collars,Prakash Surya,Hot-dip galvanized rust-free threaded borewell socket,5 inch,Heavy,620,per piece,no,yes,no,"borewell, collar, gi","cat-collars.jpg, cat-gi-casing.jpg"
+GI Threaded Collar Coupling,,,,6 inch,Heavy,740,per piece,no,yes,no,,
+GI Threaded Collar Coupling,,,,7 inch,Heavy,890,per piece,no,yes,no,,
+Rigid PVC Pipe,PVC Pipes,Finolex Pipes,High-pressure ISI rigid PVC pipe for agriculture and domestic lines,2.5 inch,6 kgf/cm2,640,per length,no,yes,yes,"pvc, plumbing","product-pvc-pipe.jpg, sse-pvc-product-neat.jpg"
+Rigid PVC Pipe,,,,4 inch,6 kgf/cm2,920,per length,no,yes,yes,,
+Rigid PVC Pipe,,,,6 inch,4 kgf/cm2,1480,per length,no,yes,yes,,
+UPVC Borewell Screen Pipe,PVC Pipes,Finolex Pipes,Ribbed rigid UPVC borewell casing and slotted screen pipe,110 mm,Class CM,480,per metre,no,yes,no,"borewell, pvc","cat-pvc.jpg, product-pvc-pipe.jpg"
+UPVC Borewell Screen Pipe,,,,140 mm,Class CS,710,per metre,no,yes,no,,
+UPVC Borewell Screen Pipe,,,,160 mm,Class CS,940,per metre,no,yes,no,,
+GI & MS Pipe Fittings Kit,Pipe Fittings,Tata Pipes,"Heavy duty elbows, tees, sockets, reducers and flanges",1 inch,Heavy,420,per piece,no,yes,no,"fittings, plumbing, gi, ms",product-fittings.jpg
+GI & MS Pipe Fittings Kit,,,,1.5 inch,Heavy,650,per piece,no,yes,no,,
+GI & MS Pipe Fittings Kit,,,,2 inch,Heavy,1150,per piece,no,yes,no,,
+Domestic Plumbing Fittings,Pipe Fittings,Mascot,"Precision elbows, tees, unions and couplings for site plumbing",20 mm,Schedule 40,240,per piece,no,yes,no,"fittings, plumbing, pvc",cat-fittings.jpg
+Domestic Plumbing Fittings,,,,25 mm,Schedule 40,310,per piece,no,yes,no,,
+Domestic Plumbing Fittings,,,,32 mm,Schedule 40,380,per piece,no,yes,no,,
+Borewell Flanges Shoes & Bits,Hardware Essentials,Lotus,"Forged casing flanges, drive shoes, clamps and drilling bits",6 inch,Forged Steel,1950,per piece,no,yes,yes,"borewell, fittings, ms",cat-essentials.jpg
+Borewell Flanges Shoes & Bits,,,,7 inch,Forged Steel,2450,per piece,no,yes,yes,,
+Borewell Flanges Shoes & Bits,,,,8 inch,Forged Steel,2950,per piece,no,yes,yes,,
+Submersible Borewell Flat Cable,Hardware Essentials,Gupta Cables,3-core waterproof copper flat cable for borewell pumps,2.5 sq mm,3 Core Copper,115,per metre,no,yes,no,"borewell, plumbing",borewell-wirings.jpg
+Submersible Borewell Flat Cable,,,,4.0 sq mm,3 Core Copper,168,per metre,no,yes,no,,
+Submersible Borewell Flat Cable,,,,6.0 sq mm,3 Core Copper,245,per metre,no,yes,no,,
+Submersible Borewell Pump Set,Hardware Essentials,SVP,High-head stainless steel submersible pump and motor assembly,4 inch (3 HP),Multi-Stage,,per piece,yes,yes,no,"borewell, plumbing",pumps-motors.jpg
+Submersible Borewell Pump Set,,,,4 inch (5 HP),Multi-Stage,,per piece,yes,yes,no,,
+Submersible Borewell Pump Set,,,,6 inch (7.5 HP),Heavy Duty,,per piece,yes,yes,no,,

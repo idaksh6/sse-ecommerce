@@ -31,61 +31,89 @@ export default async function ThankYouPage({ searchParams }: PageProps) {
   const referenceCode = parseReference(ref)
 
   return (
-    <div>
-      <h1>Thank You for Your Enquiry</h1>
-      <p>
-        We have received your request. Our team at <strong>{settings.companyName}</strong> will
-        call you back shortly with rates and availability.
-      </p>
+    <section className="section section--jade">
+      <div className="container">
+        <div className="thankyou-card">
+          <span className="thankyou-icon" aria-hidden="true">
+            <span className="ms">check_circle</span>
+          </span>
 
-      {referenceCode ? (
-        <p>
-          <strong>Enquiry Reference:</strong> <code>{referenceCode}</code>
-        </p>
-      ) : null}
+          <div>
+            <h1>Thank You for Your Enquiry</h1>
+            <p className="inner-hero-sub">
+              We have received your request. Our team at <strong>{settings.companyName}</strong>{' '}
+              will call you back shortly with rates and availability.
+            </p>
+          </div>
 
-      {settings.yards.length > 0 ? (
-        <section>
-          <h2>Need Urgent Assistance? Call Our Yards</h2>
-          <ul>
-            {settings.yards.map((yard, idx) => {
-              const telHref = buildTelLink(yard.phone)
-              const waHref = buildWhatsAppLink({
-                phone: yard.whatsapp || yard.phone,
-                customText: referenceCode
-                  ? `Hi SSE Hardware, following up on my enquiry ${referenceCode}.`
-                  : undefined,
-              })
-              return (
-                <li key={yard.id ?? idx}>
-                  <strong>{yard.name}</strong>: {yard.address}
-                  {yard.timings ? ` (${yard.timings})` : ''}
-                  {telHref ? (
-                    <>
-                      {' — '}
-                      <a href={telHref}>{yard.phone}</a>
-                    </>
-                  ) : (
-                    ` — ${yard.phone}`
-                  )}
-                  {waHref ? (
-                    <>
-                      {' · '}
-                      <a href={waHref} rel="noopener noreferrer" target="_blank">
-                        WhatsApp
-                      </a>
-                    </>
-                  ) : null}
-                </li>
-              )
-            })}
-          </ul>
-        </section>
-      ) : null}
+          {referenceCode ? (
+            <div className="ref-box">
+              <strong>Enquiry Reference:</strong>
+              <code>{referenceCode}</code>
+            </div>
+          ) : null}
 
-      <p>
-        <Link href="/categories">Browse more products</Link> · <Link href="/">Home</Link>
-      </p>
-    </div>
+          {settings.yards.length > 0 ? (
+            <div className="form-stack">
+              <h2>Need Urgent Assistance? Call Our Yards</h2>
+              <ul className="yard-mini-list">
+                {settings.yards.map((yard, idx) => {
+                  const telHref = buildTelLink(yard.phone)
+                  const waHref = buildWhatsAppLink({
+                    phone: yard.whatsapp || yard.phone,
+                    customText: referenceCode
+                      ? `Hi SSE Hardware, following up on my enquiry ${referenceCode}.`
+                      : undefined,
+                  })
+                  return (
+                    <li className="yard-mini-item" key={yard.id ?? idx}>
+                      <strong>{yard.name}</strong>
+                      <span>
+                        {yard.address}
+                        {yard.timings ? ` (${yard.timings})` : ''}
+                      </span>
+                      <div className="yard-mini-actions">
+                        {telHref ? (
+                          <a className="btn btn-white btn-sm" href={telHref}>
+                            <span className="ms" aria-hidden="true">
+                              call
+                            </span>
+                            {yard.phone}
+                          </a>
+                        ) : (
+                          <span>{yard.phone}</span>
+                        )}
+                        {waHref ? (
+                          <a
+                            className="btn btn-wa btn-sm"
+                            href={waHref}
+                            rel="noopener noreferrer"
+                            target="_blank"
+                          >
+                            <span className="ms" aria-hidden="true">
+                              chat
+                            </span>
+                            WhatsApp
+                          </a>
+                        ) : null}
+                      </div>
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          ) : null}
+
+          <div className="btn-row">
+            <Link className="btn btn-orange btn-sm" href="/categories">
+              Browse more products
+            </Link>
+            <Link className="btn btn-white btn-sm" href="/">
+              Home
+            </Link>
+          </div>
+        </div>
+      </div>
+    </section>
   )
 }

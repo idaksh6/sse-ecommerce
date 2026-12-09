@@ -13,6 +13,7 @@ import { Brands } from './collections/Brands'
 import { Products } from './collections/Products'
 import { Enquiries } from './collections/Enquiries'
 import { EnquiryRateLimits } from './collections/EnquiryRateLimits'
+import { SiteContent } from './globals/SiteContent'
 import { SiteSettings } from './globals/SiteSettings'
 
 const filename = fileURLToPath(import.meta.url)
@@ -43,7 +44,7 @@ export default buildConfig({
     },
   },
   collections: [Users, Media, Categories, Brands, Products, Enquiries, EnquiryRateLimits],
-  globals: [SiteSettings],
+  globals: [SiteSettings, SiteContent],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {

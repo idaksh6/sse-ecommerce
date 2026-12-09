@@ -1,11 +1,27 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
 import React from 'react'
 
+import { CategoryGrid } from '@/components/home/CategoryGrid'
+import { HeroSlider } from '@/components/home/HeroSlider'
+import { ProductShelfSection } from '@/components/home/ProductShelfSection'
+import { PvcFeatureBanner, StripPromo } from '@/components/home/PromoBanners'
+import {
+  AuthorizedBrandsSection,
+  VisitYardsBanner,
+  WhySseSection,
+  YardSupportCta,
+} from '@/components/home/TrustAndYardsSections'
 import { JsonLd } from '@/components/seo/JsonLd'
-import { listBrands, listCategories, getPublicSiteSettings, queryProducts } from '@/lib/catalogue'
+import {
+  getPublicSiteContent,
+  getPublicSiteSettings,
+  listBrands,
+  listCategories,
+  queryProducts,
+} from '@/lib/catalogue'
 import { buildHomeJsonLd } from '@/lib/jsonld'
 import { buildAbsoluteUrl } from '@/lib/seo'
+import type { Category, Product } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
 
@@ -15,88 +31,150 @@ export function generateMetadata(): Metadata {
   }
 }
 
+function productCategorySlug(product: Product): string {
+  if (typeof product.category === 'object' && product.category !== null) {
+    return (product.category as Category).slug || ''
+  }
+  return ''
+}
+
+function hasTag(product: Product, tag: string): boolean {
+  return Array.isArray(product.tags) && product.tags.includes(tag as never)
+}
+
+function pickShelf(
+  allProducts: Product[],
+  usedIds: Set<number>,
+  primaryMatcher: (p: Product) => boolean,
+  secondaryMatcher?: (p: Product) => boolean,
+  limit = 4,
+): Product[] {
+  const picked: Product[] = []
+  const addFrom = (items: Product[]) => {
+    for (const p of items) {
+      if (picked.length >= limit) break
+      if (usedIds.has(p.id)) continue
+      picked.push(p)
+      usedIds.add(p.id)
+    }
+  }
+
+  addFrom(allProducts.filter(primaryMatcher))
+  if (secondaryMatcher && picked.length < limit) {
+    addFrom(allProducts.filter(secondaryMatcher))
+  }
+  if (picked.length < limit) {
+    addFrom(allProducts)
+  }
+  return picked
+}
+
 export default async function HomePage() {
-  const [categories, brands, featured, settings] = await Promise.all([
+  const [categories, brands, catalogueRes, settings, siteContent] = await Promise.all([
     listCategories(),
     listBrands({ authorizedOnly: true }),
-    queryProducts({ featured: true, limit: 6 }),
+    queryProducts({ sort: 'featured', limit: 48 }),
     getPublicSiteSettings(),
+    getPublicSiteContent(),
   ])
 
-  const topCategories = categories.filter((c) => !c.parent)
+  const allProducts = catalogueRes.docs
+  const primaryYard = settings.yards[0]
+  const whatsappPhone = primaryYard?.whatsapp || primaryYard?.phone || '9449775846'
+
+  const collarsSlug =
+    categories.find((c) => c.slug.includes('collar'))?.slug ?? 'ms-gi-collars'
+  const pvcSlug = categories.find((c) => c.slug.includes('pvc'))?.slug ?? 'pvc-pipes'
+
+  const usedIds = new Set<number>()
+
+  const essentialsProducts = pickShelf(
+    allProducts,
+    usedIds,
+    (p) => {
+      const catSlug = productCategorySlug(p)
+      return (
+        catSlug.includes('casing') ||
+        p.slug.includes('flanges') ||
+        p.slug.includes('slotted')
+      )
+    },
+    (p) => hasTag(p, 'borewell'),
+  )
+
+  const collarProducts = pickShelf(
+    allProducts,
+    usedIds,
+    (p) => productCategorySlug(p).includes('collar') || hasTag(p, 'collar'),
+    (p) => productCategorySlug(p).includes('fitting') || hasTag(p, 'fittings'),
+  )
+
+  const pvcProducts = pickShelf(
+    allProducts,
+    usedIds,
+    (p) => productCategorySlug(p).includes('pvc') || hasTag(p, 'pvc'),
+    (p) => hasTag(p, 'plumbing') || productCategorySlug(p).includes('essential'),
+  )
 
   return (
-    <div>
+    <>
       <JsonLd data={buildHomeJsonLd(settings)} />
-      <h1>{settings.companyName}</h1>
-      <p>Plain backend test pages (final design will be applied after approval).</p>
 
-      <form action="/search" method="GET" className="filters">
-        <label>
-          Search products
-          <input name="q" placeholder="Pipe, collar, borewell..." type="search" />
-        </label>
-        <button type="submit">Search</button>
-      </form>
+      <HeroSlider
+        whatsappPhone={whatsappPhone}
+        collarsHref={`/category/${collarsSlug}`}
+        pvcHref={`/category/${pvcSlug}`}
+        cmsSlides={siteContent.heroSlides}
+      />
 
-      <section>
-        <h2>
-          Categories (<Link href="/categories">view all</Link>)
-        </h2>
-        {topCategories.length === 0 ? (
-          <p>No categories yet.</p>
-        ) : (
-          <ul>
-            {topCategories.map((cat) => (
-              <li key={cat.id}>
-                <Link href={`/category/${cat.slug}`}>{cat.name}</Link>
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <CategoryGrid categories={categories} />
 
-      <section>
-        <h2>Featured Products</h2>
-        {featured.docs.length === 0 ? (
-          <p>No featured published products yet.</p>
-        ) : (
-          <ul>
-            {featured.docs.map((p) => (
-              <li key={p.id}>
-                <Link href={`/product/${p.slug}`}>{p.name}</Link>
-                {p.shortSpec ? ` — ${p.shortSpec}` : ''}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <ProductShelfSection
+        id="essentials"
+        titleId="ess-title"
+        title="Borewell Essentials"
+        subtitle="Certified pipes and fittings for deep borewell drilling"
+        sectionTone="jade"
+        variant="accent"
+        products={essentialsProducts}
+        whatsappPhone={whatsappPhone}
+      />
 
-      <section>
-        <h2>Authorized Brands</h2>
-        {brands.length === 0 ? (
-          <p>No authorized brands yet.</p>
-        ) : (
-          <ul>
-            {brands.map((b) => (
-              <li key={b.id}>{b.name}</li>
-            ))}
-          </ul>
-        )}
-      </section>
+      <StripPromo banner={siteContent.stripBanner} />
 
-      {settings.yards.length > 0 ? (
-        <section>
-          <h2>Yards</h2>
-          <ul>
-            {settings.yards.map((y, idx) => (
-              <li key={y.id ?? idx}>
-                <strong>{y.name}</strong>: {y.address} ({y.phone})
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : null}
-    </div>
+      <ProductShelfSection
+        id="collars"
+        titleId="col-title"
+        title="MS & GI Collars"
+        subtitle="Heavy threaded couplings ready for borewell and site work"
+        sectionTone="blush"
+        variant="clay"
+        products={collarProducts}
+        whatsappPhone={whatsappPhone}
+        accentCycle={['terra', 'pine', 'pine', 'olive']}
+      />
+
+      <PvcFeatureBanner pvcHref={`/category/${pvcSlug}`} banner={siteContent.pvcBanner} />
+
+      <ProductShelfSection
+        id="pvc"
+        titleId="pvc-title"
+        title="PVC & Plumbing"
+        subtitle="Rigid PVC lines and everyday plumbing essentials"
+        sectionTone="pistachio"
+        variant="olive"
+        products={pvcProducts}
+        whatsappPhone={whatsappPhone}
+        accentCycle={['olive', 'olive', 'olive', 'olive']}
+      />
+
+      <WhySseSection />
+
+      <AuthorizedBrandsSection brands={brands} />
+
+      <YardSupportCta settings={settings} />
+
+      <VisitYardsBanner settings={settings} />
+    </>
   )
 }

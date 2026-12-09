@@ -1,12 +1,14 @@
 import Link from 'next/link'
 import React from 'react'
 
+import { ProductCard } from '@/components/catalogue/ProductCard'
 import type { PaginatedProducts } from '@/lib/catalogue'
 
 type ProductListProps = {
   basePath: string
   queryParams: Record<string, string | undefined>
   result: PaginatedProducts
+  whatsappPhone?: string | null
 }
 
 function buildPageHref(basePath: string, params: Record<string, string | undefined>, page: number) {
@@ -19,62 +21,59 @@ function buildPageHref(basePath: string, params: Record<string, string | undefin
   return str ? `${basePath}?${str}` : basePath
 }
 
-export function ProductList({ basePath, queryParams, result }: ProductListProps) {
+const ACCENTS = ['teal', 'pine', 'terra', 'olive'] as const
+
+export function ProductList({
+  basePath,
+  queryParams,
+  result,
+  whatsappPhone,
+}: ProductListProps) {
   if (result.docs.length === 0) {
-    return <p>No matching products found.</p>
+    return (
+      <div className="empty-state">
+        <p>No matching products found.</p>
+        <Link className="btn btn-white btn-sm" href={basePath}>
+          Clear filters
+        </Link>
+      </div>
+    )
   }
 
   return (
     <div>
-      <p>
-        Showing {result.docs.length} of {result.totalDocs} product(s)
-      </p>
-      <ul className="product-list">
-        {result.docs.map((product) => {
-          const brandName =
-            product.brand && typeof product.brand === 'object' ? product.brand.name : null
-          const catName =
-            product.category && typeof product.category === 'object' ? product.category.name : null
-          const firstSize = product.sizes?.[0]
+      <div className="results-meta">
+        <span>
+          Showing {result.docs.length} of {result.totalDocs} product(s)
+        </span>
+      </div>
 
-          return (
-            <li className="product-item" key={product.id}>
-              <div>
-                <strong>
-                  <Link href={`/product/${product.slug}`}>{product.name}</Link>
-                </strong>
-                {brandName ? ` · ${brandName}` : ''}
-                {catName ? ` · ${catName}` : ''}
-                {!product.inStock ? ' · Out of stock' : ''}
-              </div>
-              {product.shortSpec ? <div>{product.shortSpec}</div> : null}
-              {firstSize ? (
-                <div>
-                  {product.sizes.length} size(s) ·{' '}
-                  {product.callForRate || firstSize.rate == null
-                    ? 'Call for rate'
-                    : `₹${firstSize.rate} ${firstSize.unit}`}
-                </div>
-              ) : null}
-            </li>
-          )
-        })}
-      </ul>
+      <div className="prod-grid prod-grid--listing">
+        {result.docs.map((product, idx) => (
+          <ProductCard
+            key={product.id}
+            product={product}
+            variant="accent"
+            accentColor={ACCENTS[idx % ACCENTS.length]}
+            whatsappPhone={whatsappPhone}
+          />
+        ))}
+      </div>
 
       {result.totalPages > 1 ? (
         <div className="pagination">
           {result.hasPrevPage ? (
             <Link href={buildPageHref(basePath, queryParams, result.page - 1)}>Previous</Link>
           ) : (
-            <span>Previous</span>
+            <span className="page-pill page-disabled">Previous</span>
           )}
-          <span>
+          <span className="page-pill">
             Page {result.page} of {result.totalPages}
           </span>
           {result.hasNextPage ? (
             <Link href={buildPageHref(basePath, queryParams, result.page + 1)}>Next</Link>
           ) : (
-            <span>Next</span>
+            <span className="page-pill page-disabled">Next</span>
           )}
         </div>
       ) : null}

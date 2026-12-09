@@ -10,6 +10,8 @@ const dirname = path.dirname(filename)
 export const Media: CollectionConfig = {
   slug: 'media',
   admin: {
+    group: 'Catalogue',
+    description: 'Product photos, brand logos, and homepage banner images.',
     defaultColumns: ['filename', 'alt', 'width', 'height', 'updatedAt'],
   },
   access: {
