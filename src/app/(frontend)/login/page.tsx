@@ -63,7 +63,7 @@ export default function LoginPage() {
         <h1 style={{ fontSize: '24px', fontWeight: 700, margin: 0 }}>Customer Sign In</h1>
         <p style={{ marginTop: '8px', fontSize: '14px', color: '#475569' }}>
           Sign in to view your enquiries, or{' '}
-          <Link href="/inquiry" style={{ color: '#0f766e', textDecoration: 'underline' }}>
+          <Link href="/" style={{ color: '#0f766e', textDecoration: 'underline' }}>
             continue as a guest
           </Link>
           .

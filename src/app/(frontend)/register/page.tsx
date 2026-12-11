@@ -72,8 +72,8 @@ export default function RegisterPage() {
         <h1 style={{ fontSize: '24px', fontWeight: 700, margin: 0 }}>Create Customer Account</h1>
         <p style={{ marginTop: '8px', fontSize: '14px', color: '#475569' }}>
           Registration is optional. You can{' '}
-          <Link href="/inquiry" style={{ color: '#0f766e', textDecoration: 'underline' }}>
-            submit an enquiry as a guest
+          <Link href="/" style={{ color: '#0f766e', textDecoration: 'underline' }}>
+            continue as a guest
           </Link>{' '}
           anytime.
         </p>
