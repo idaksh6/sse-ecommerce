@@ -252,10 +252,7 @@ export function HeroSlider({
       aria-roledescription="carousel"
       aria-label="Featured banners"
       onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => {
-        setPaused(false)
-        setIndex((prev) => (prev + 1) % slides.length)
-      }}
+      onMouseLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={(e) => {
         if (!heroRef.current?.contains(e.relatedTarget as Node | null)) {
