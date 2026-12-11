@@ -18,7 +18,12 @@ type ProductFiltersProps = {
 
 export function ProductFilters({ action, brands, showSearch, values }: ProductFiltersProps) {
   return (
-    <form action={action} className="filters" method="GET">
+    <form
+      action={action}
+      className="filters"
+      key={JSON.stringify(values)}
+      method="GET"
+    >
       {showSearch ? (
         <label>
           Search
