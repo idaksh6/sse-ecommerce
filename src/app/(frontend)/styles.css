@@ -801,6 +801,10 @@ address {
   animation: heroDotFill 5s linear forwards;
 }
 
+.hero-slider:hover .hero-dots button.is-active::after {
+  animation-play-state: paused;
+}
+
 @keyframes heroDotFill {
   from {
     width: 0;
