@@ -1986,11 +1986,11 @@ body.no-scroll {
 .toast {
   position: fixed;
   top: 96px;
-  right: 20px;
-  left: auto;
+  left: 50%;
+  right: auto;
   bottom: auto;
   z-index: 200;
-  transform: translateY(-16px);
+  transform: translate(-50%, -16px);
   opacity: 0;
   pointer-events: none;
   display: flex;
@@ -2009,7 +2009,7 @@ body.no-scroll {
 
 .toast.show {
   opacity: 1;
-  transform: translateY(0);
+  transform: translate(-50%, 0);
   pointer-events: auto;
 }
 
