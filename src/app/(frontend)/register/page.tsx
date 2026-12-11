@@ -4,6 +4,17 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+const inputStyle: React.CSSProperties = {
+  width: '100%',
+  padding: '10px 12px',
+  borderRadius: '8px',
+  border: '1px solid #cbd5e1',
+  fontSize: '14px',
+  background: '#fff',
+  marginTop: '6px',
+  boxSizing: 'border-box',
+}
+
 export default function RegisterPage() {
   const router = useRouter()
   const [name, setName] = useState('')
@@ -48,109 +59,129 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md px-4 py-12">
-      <h1 className="text-2xl font-bold tracking-tight">Create Customer Account</h1>
-      <p className="mt-2 text-sm text-neutral-600">
-        Registration is optional. You can{' '}
-        <Link href="/inquiry" className="underline">
-          submit an enquiry as a guest
-        </Link>{' '}
-        anytime.
-      </p>
+    <main style={{ maxWidth: '440px', margin: '48px auto', padding: '0 16px' }}>
+      <div
+        style={{
+          background: '#fff',
+          border: '1px solid #e2e8f0',
+          borderRadius: '14px',
+          padding: '28px',
+          boxShadow: '0 4px 16px rgba(15, 23, 42, 0.05)',
+        }}
+      >
+        <h1 style={{ fontSize: '24px', fontWeight: 700, margin: 0 }}>Create Customer Account</h1>
+        <p style={{ marginTop: '8px', fontSize: '14px', color: '#475569' }}>
+          Registration is optional. You can{' '}
+          <Link href="/inquiry" style={{ color: '#0f766e', textDecoration: 'underline' }}>
+            submit an enquiry as a guest
+          </Link>{' '}
+          anytime.
+        </p>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        {error && (
-          <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-            {error}
+        <form onSubmit={handleSubmit} style={{ marginTop: '20px', display: 'grid', gap: '16px' }}>
+          {error && (
+            <div
+              style={{
+                borderRadius: '8px',
+                border: '1px solid #fecaca',
+                background: '#fef2f2',
+                padding: '10px 12px',
+                fontSize: '13px',
+                color: '#b91c1c',
+              }}
+            >
+              {error}
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="name" style={{ display: 'block', fontSize: '14px', fontWeight: 600 }}>
+              Full Name *
+            </label>
+            <input
+              id="name"
+              type="text"
+              required
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              style={inputStyle}
+            />
           </div>
-        )}
 
-        <div>
-          <label htmlFor="name" className="block text-sm font-medium">
-            Full Name *
-          </label>
-          <input
-            id="name"
-            type="text"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
-          />
-        </div>
+          <div>
+            <label htmlFor="email" style={{ display: 'block', fontSize: '14px', fontWeight: 600 }}>
+              Email *
+            </label>
+            <input
+              id="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              style={inputStyle}
+            />
+          </div>
 
-        <div>
-          <label htmlFor="email" className="block text-sm font-medium">
-            Email *
-          </label>
-          <input
-            id="email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
-          />
-        </div>
+          <div>
+            <label htmlFor="mobile" style={{ display: 'block', fontSize: '14px', fontWeight: 600 }}>
+              Mobile Number (10 digits) *
+            </label>
+            <input
+              id="mobile"
+              type="tel"
+              required
+              value={mobile}
+              onChange={(e) => setMobile(e.target.value)}
+              placeholder="9876543210"
+              style={inputStyle}
+            />
+          </div>
 
-        <div>
-          <label htmlFor="mobile" className="block text-sm font-medium">
-            Mobile Number (10 digits) *
-          </label>
-          <input
-            id="mobile"
-            type="tel"
-            required
-            value={mobile}
-            onChange={(e) => setMobile(e.target.value)}
-            placeholder="9876543210"
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
-          />
-        </div>
+          <div>
+            <label htmlFor="place" style={{ display: 'block', fontSize: '14px', fontWeight: 600 }}>
+              City / Place
+            </label>
+            <input
+              id="place"
+              type="text"
+              value={place}
+              onChange={(e) => setPlace(e.target.value)}
+              style={inputStyle}
+            />
+          </div>
 
-        <div>
-          <label htmlFor="place" className="block text-sm font-medium">
-            City / Place
-          </label>
-          <input
-            id="place"
-            type="text"
-            value={place}
-            onChange={(e) => setPlace(e.target.value)}
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
-          />
-        </div>
+          <div>
+            <label htmlFor="password" style={{ display: 'block', fontSize: '14px', fontWeight: 600 }}>
+              Password *
+            </label>
+            <input
+              id="password"
+              type="password"
+              required
+              minLength={6}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              style={inputStyle}
+            />
+          </div>
 
-        <div>
-          <label htmlFor="password" className="block text-sm font-medium">
-            Password *
-          </label>
-          <input
-            id="password"
-            type="password"
-            required
-            minLength={6}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
-          />
-        </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn btn-teal"
+            style={{ width: '100%', justifyContent: 'center', marginTop: '4px' }}
+          >
+            {loading ? 'Creating account...' : 'Register'}
+          </button>
+        </form>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
-        >
-          {loading ? 'Creating account...' : 'Register'}
-        </button>
-      </form>
-
-      <p className="mt-6 text-center text-sm text-neutral-600">
-        Already have an account?{' '}
-        <Link href="/login" className="font-medium text-neutral-900 underline">
-          Sign in
-        </Link>
-      </p>
+        <p style={{ marginTop: '20px', textAlign: 'center', fontSize: '14px', color: '#475569' }}>
+          Already have an account?{' '}
+          <Link href="/login" style={{ color: '#0f766e', fontWeight: 600, textDecoration: 'underline' }}>
+            Sign in
+          </Link>
+        </p>
+      </div>
     </main>
   )
 }

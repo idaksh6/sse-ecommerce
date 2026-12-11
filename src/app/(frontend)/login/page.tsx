@@ -4,6 +4,17 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 
+const inputStyle: React.CSSProperties = {
+  width: '100%',
+  padding: '10px 12px',
+  borderRadius: '8px',
+  border: '1px solid #cbd5e1',
+  fontSize: '14px',
+  background: '#fff',
+  marginTop: '6px',
+  boxSizing: 'border-box',
+}
+
 export default function LoginPage() {
   const router = useRouter()
   const [email, setEmail] = useState('')
@@ -39,66 +50,86 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="mx-auto max-w-md px-4 py-12">
-      <h1 className="text-2xl font-bold tracking-tight">Customer Sign In</h1>
-      <p className="mt-2 text-sm text-neutral-600">
-        Sign in to view your enquiries, or{' '}
-        <Link href="/inquiry" className="underline">
-          continue as a guest
-        </Link>
-        .
-      </p>
+    <main style={{ maxWidth: '440px', margin: '48px auto', padding: '0 16px' }}>
+      <div
+        style={{
+          background: '#fff',
+          border: '1px solid #e2e8f0',
+          borderRadius: '14px',
+          padding: '28px',
+          boxShadow: '0 4px 16px rgba(15, 23, 42, 0.05)',
+        }}
+      >
+        <h1 style={{ fontSize: '24px', fontWeight: 700, margin: 0 }}>Customer Sign In</h1>
+        <p style={{ marginTop: '8px', fontSize: '14px', color: '#475569' }}>
+          Sign in to view your enquiries, or{' '}
+          <Link href="/inquiry" style={{ color: '#0f766e', textDecoration: 'underline' }}>
+            continue as a guest
+          </Link>
+          .
+        </p>
 
-      <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-        {error && (
-          <div className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-            {error}
+        <form onSubmit={handleSubmit} style={{ marginTop: '20px', display: 'grid', gap: '16px' }}>
+          {error && (
+            <div
+              style={{
+                borderRadius: '8px',
+                border: '1px solid #fecaca',
+                background: '#fef2f2',
+                padding: '10px 12px',
+                fontSize: '13px',
+                color: '#b91c1c',
+              }}
+            >
+              {error}
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="email" style={{ display: 'block', fontSize: '14px', fontWeight: 600 }}>
+              Email *
+            </label>
+            <input
+              id="email"
+              type="email"
+              required
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              style={inputStyle}
+            />
           </div>
-        )}
 
-        <div>
-          <label htmlFor="email" className="block text-sm font-medium">
-            Email *
-          </label>
-          <input
-            id="email"
-            type="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
-          />
-        </div>
+          <div>
+            <label htmlFor="password" style={{ display: 'block', fontSize: '14px', fontWeight: 600 }}>
+              Password *
+            </label>
+            <input
+              id="password"
+              type="password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              style={inputStyle}
+            />
+          </div>
 
-        <div>
-          <label htmlFor="password" className="block text-sm font-medium">
-            Password *
-          </label>
-          <input
-            id="password"
-            type="password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="mt-1 w-full rounded-md border border-neutral-300 px-3 py-2 text-sm"
-          />
-        </div>
+          <button
+            type="submit"
+            disabled={loading}
+            className="btn btn-teal"
+            style={{ width: '100%', justifyContent: 'center', marginTop: '4px' }}
+          >
+            {loading ? 'Signing in...' : 'Sign In'}
+          </button>
+        </form>
 
-        <button
-          type="submit"
-          disabled={loading}
-          className="w-full rounded-md bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 disabled:opacity-50"
-        >
-          {loading ? 'Signing in...' : 'Sign In'}
-        </button>
-      </form>
-
-      <p className="mt-6 text-center text-sm text-neutral-600">
-        New customer?{' '}
-        <Link href="/register" className="font-medium text-neutral-900 underline">
-          Create an account
-        </Link>
-      </p>
+        <p style={{ marginTop: '20px', textAlign: 'center', fontSize: '14px', color: '#475569' }}>
+          New customer?{' '}
+          <Link href="/register" style={{ color: '#0f766e', fontWeight: 600, textDecoration: 'underline' }}>
+            Create an account
+          </Link>
+        </p>
+      </div>
     </main>
   )
 }
