@@ -44,11 +44,6 @@ export function ProductFilters({ action, brands, showSearch, values }: ProductFi
       </label>
 
       <label>
-        Size
-        <input defaultValue={values.size ?? ''} name="size" placeholder="e.g. 6 inch" type="text" />
-      </label>
-
-      <label>
         Stock
         <select defaultValue={values.inStock ?? ''} name="inStock">
           <option value="">All</option>
