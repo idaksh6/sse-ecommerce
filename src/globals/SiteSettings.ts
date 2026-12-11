@@ -7,6 +7,7 @@ export const SiteSettings: GlobalConfig = {
   label: 'Site Settings',
   admin: {
     group: 'Settings & Access',
+    hideAPIURL: true,
     description: 'Company info, GST number, top strip message, enquiry alert email, and yards.',
   },
   access: {
@@ -59,6 +60,16 @@ export const SiteSettings: GlobalConfig = {
           },
         },
       ],
+    },
+    {
+      name: 'showPriceTag',
+      type: 'checkbox',
+      label: 'Show Price Tags on Storefront',
+      defaultValue: true,
+      admin: {
+        description:
+          'When enabled (default), product rates and price tags are shown across cards, product pages, and enquiry forms. Uncheck to hide all prices and show "Enquire for rate" instead.',
+      },
     },
     {
       name: 'yards',

@@ -9,6 +9,8 @@ import * as migration_20261207_092315_access_and_seo from './20261207_092315_acc
 import * as migration_20261207_094232_enquiries from './20261207_094232_enquiries';
 import * as migration_20261207_100847_enquiry_rate_limits from './20261207_100847_enquiry_rate_limits';
 import * as migration_20261209_053034_site_content_banners from './20261209_053034_site_content_banners';
+import * as migration_20261210_041725_site_content_sections from './20261210_041725_site_content_sections';
+import * as migration_20261210_054141_site_settings_show_price_tag from './20261210_054141_site_settings_show_price_tag';
 
 export const migrations = [
   {
@@ -64,6 +66,16 @@ export const migrations = [
   {
     up: migration_20261209_053034_site_content_banners.up,
     down: migration_20261209_053034_site_content_banners.down,
-    name: '20261209_053034_site_content_banners'
+    name: '20261209_053034_site_content_banners',
+  },
+  {
+    up: migration_20261210_041725_site_content_sections.up,
+    down: migration_20261210_041725_site_content_sections.down,
+    name: '20261210_041725_site_content_sections',
+  },
+  {
+    up: migration_20261210_054141_site_settings_show_price_tag.up,
+    down: migration_20261210_054141_site_settings_show_price_tag.down,
+    name: '20261210_054141_site_settings_show_price_tag'
   },
 ];

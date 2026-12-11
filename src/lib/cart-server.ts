@@ -27,7 +27,7 @@ export async function validateCartItems(items: CartItem[]): Promise<CartValidati
     collection: 'products',
     where: { id: { in: uniqueIds } },
     limit: uniqueIds.length,
-    depth: 0,
+    depth: 1,
     overrideAccess: false,
   })
 
@@ -50,6 +50,14 @@ export async function validateCartItems(items: CartItem[]): Promise<CartValidati
       continue
     }
 
+    const firstImage =
+      Array.isArray(product.images) &&
+      product.images[0] &&
+      typeof product.images[0] === 'object'
+        ? product.images[0]
+        : null
+    const imageUrl = firstImage?.sizes?.card?.url || firstImage?.url || item.imageUrl || null
+
     validItems.push({
       productId: product.id,
       slug: product.slug,
@@ -58,6 +66,7 @@ export async function validateCartItems(items: CartItem[]): Promise<CartValidati
       unit: matchedSize.unit,
       rate: product.callForRate ? null : (matchedSize.rate ?? null),
       callForRate: Boolean(product.callForRate),
+      imageUrl,
       qty: normalizeQty(item.qty),
     })
   }

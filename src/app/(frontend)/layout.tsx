@@ -5,7 +5,7 @@ import React from 'react'
 import { CartProvider } from '@/components/cart/CartProvider'
 import { SiteShell } from '@/components/layout/SiteShell'
 import { ToastProvider } from '@/components/ui/ToastProvider'
-import { getPublicSiteSettings, listCategories } from '@/lib/catalogue'
+import { getPublicSiteSettings, listCategories, queryProducts } from '@/lib/catalogue'
 import { buildAbsoluteUrl, getSiteUrl } from '@/lib/seo'
 import './styles.css'
 
@@ -56,12 +56,40 @@ export function generateMetadata(): Metadata {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [settings, categories] = await Promise.all([
+  const [settings, categories, productsPage] = await Promise.all([
     getPublicSiteSettings(),
     listCategories(),
+    queryProducts({ limit: 50, sort: 'name' }),
   ])
 
-  const navCategories = categories.map((c) => ({ name: c.name, slug: c.slug }))
+  const productsByCat = new Map<number, { id: number; name: string; slug: string }[]>()
+  for (const prod of productsPage.docs) {
+    const catId =
+      typeof prod.category === 'object' && prod.category !== null
+        ? prod.category.id
+        : typeof prod.category === 'number'
+          ? prod.category
+          : null
+    if (catId == null) continue
+    const list = productsByCat.get(catId) ?? []
+    if (list.length < 6) {
+      list.push({ id: prod.id, name: prod.name, slug: prod.slug })
+      productsByCat.set(catId, list)
+    }
+  }
+
+  const navCategories = categories.map((c) => ({
+    id: c.id,
+    name: c.name,
+    slug: c.slug,
+    parentId:
+      typeof c.parent === 'object' && c.parent !== null
+        ? c.parent.id
+        : typeof c.parent === 'number'
+          ? c.parent
+          : null,
+    products: productsByCat.get(c.id) ?? [],
+  }))
 
   return (
     <html

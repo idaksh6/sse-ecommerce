@@ -136,8 +136,7 @@ export function buildProductJsonLd(
     '@type': 'Product',
     name: product.name,
     url: productUrl,
-    description:
-      product.meta?.description?.trim() || product.shortSpec?.trim() || product.name,
+    description: product.shortSpec?.trim() || product.name,
     image: extractImageUrls(product.images),
     ...(brandName ? { brand: { '@type': 'Brand', name: brandName } } : {}),
     ...(category ? { category: category.name } : {}),

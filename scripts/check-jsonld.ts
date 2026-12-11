@@ -26,6 +26,7 @@ const run = async () => {
     companyName: 'Sri Siddalingeshwara Enterprises',
     gstNumber: null,
     topStripMessage: null,
+    showPriceTag: true,
     yards: [
       {
         name: 'KR Nagar Yard',

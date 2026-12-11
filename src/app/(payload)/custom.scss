@@ -834,3 +834,151 @@ html[data-theme='dark'] .dashboard__label {
   padding-bottom: 12px;
   vertical-align: middle;
 }
+
+/* Compact admin form field spacing */
+.document-fields__main {
+  max-width: none;
+}
+
+.render-fields > .field-type,
+.render-fields > .row {
+  margin-bottom: 14px;
+}
+
+.tabs-field__content-wrap {
+  padding-top: 16px;
+}
+
+.rich-text-lexical .editor-scroller {
+  min-height: 120px;
+}
+
+/* Coastal Emerald theme matching storefront */
+:root {
+  --sse-teal: #0b3b35;
+  --sse-teal-hover: #082e29;
+  --sse-seafoam: #dff2ea;
+  --sse-cream: #fbf8f2;
+  --sse-border: #cde3dd;
+  --sse-orange: #ea6a24;
+}
+
+.template-default {
+  background-color: #fdeee9;
+}
+
+.nav {
+  background-color: var(--sse-seafoam);
+  border-right: 1px solid var(--sse-border);
+  color: var(--sse-teal);
+}
+
+.nav__link,
+.nav__link-label,
+.nav-group__toggle,
+.nav-group__label,
+.nav svg {
+  color: var(--sse-teal) !important;
+}
+
+.nav__link:hover,
+.nav__link.active {
+  background-color: #cde8df;
+  color: var(--sse-teal) !important;
+  font-weight: 600;
+}
+
+.tabs-field__tab-button--active {
+  color: var(--sse-teal);
+  border-bottom-color: var(--sse-teal);
+}
+
+.btn--style-primary {
+  background-color: var(--sse-orange);
+  color: #fff;
+}
+
+.btn--style-primary:hover {
+  background-color: #d55a18;
+}
+
+input:focus,
+textarea:focus,
+.rs__control--is-focused {
+  border-color: var(--sse-teal) !important;
+  box-shadow: 0 0 0 2px rgba(11, 59, 53, 0.14) !important;
+}
+
+/* Storefront pastel palette for /admin dashboard cards & header */
+.app-header {
+  background-color: #fbf8f2;
+  border-bottom: 1px solid #cde3dd;
+}
+
+.dashboard__label {
+  color: #0b3b35;
+  font-weight: 700;
+}
+
+.dashboard__card-list .card {
+  background-color: #fff;
+  border: 1px solid #cde3dd;
+  border-radius: 12px;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.dashboard__card-list .card:hover {
+  transform: translateY(-2px);
+  border-color: #0b3b35;
+  box-shadow: 0 8px 20px -10px rgba(11, 59, 53, 0.2);
+}
+
+.dashboard__group:nth-of-type(1) .card {
+  background-color: #fdeee9;
+  border-color: #f3d2c7;
+}
+
+.dashboard__group:nth-of-type(2) .card {
+  background-color: #eef7f4;
+  border-color: #cde3dd;
+}
+
+.dashboard__group:nth-of-type(3) .card {
+  background-color: #faf2cf;
+  border-color: #e9dc9c;
+}
+
+.dashboard__group:nth-of-type(4) .card {
+  background-color: #f4faf8;
+  border-color: #cde3dd;
+}
+
+/* Slightly larger, more readable /admin typography */
+.nav__link-label,
+.nav-group__label {
+  font-size: 14px;
+}
+
+.field-label {
+  font-size: 13.5px;
+}
+
+.field-type input,
+.field-type textarea,
+.rs__single-value,
+.rs__placeholder {
+  font-size: 14.5px;
+}
+
+/* Give Description rich-text editor a clean bordered box */
+.rich-text-lexical .editor-container {
+  background-color: #fff;
+  border: 1px solid #cde3dd;
+  border-radius: 6px;
+  padding: 10px 14px;
+}
+
+.rich-text-lexical .editor-container:focus-within {
+  border-color: #0b3b35;
+  box-shadow: 0 0 0 2px rgba(11, 59, 53, 0.14);
+}

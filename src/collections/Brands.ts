@@ -7,6 +7,7 @@ export const Brands: CollectionConfig = {
   slug: 'brands',
   admin: {
     group: 'Catalogue',
+    hideAPIURL: true,
     description: 'Partner brands and Authorized Brands marquee logos.',
     useAsTitle: 'name',
     defaultColumns: ['name', 'slug', 'showInAuthorizedBrands'],

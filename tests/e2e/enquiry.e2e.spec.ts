@@ -179,13 +179,13 @@ test.describe('End-to-end enquiry flow', () => {
       'tel:9449775846',
     )
 
-    await page.locator('form').first().getByRole('button', { name: 'Add to Enquiry Cart' }).click()
+    await page.locator('form').first().getByRole('button', { name: 'Add to Cart' }).click()
     await expect(page.getByRole('link', { name: 'Cart (1)' })).toBeVisible()
 
     // 2. Visit product 2 and add to cart
     await page.goto(`/product/${p2Slug}`)
     await page.waitForLoadState('networkidle')
-    await page.locator('form').first().getByRole('button', { name: 'Add to Enquiry Cart' }).click()
+    await page.locator('form').first().getByRole('button', { name: 'Add to Cart' }).click()
     await expect(page.getByRole('link', { name: 'Cart (2)' })).toBeVisible()
 
     // 3. Reload /cart and verify items persist
@@ -194,7 +194,8 @@ test.describe('End-to-end enquiry flow', () => {
     await expect(page.getByRole('link', { name: p1Name })).toBeVisible()
     await expect(page.getByRole('link', { name: p2Name })).toBeVisible()
 
-    // 4. Submit enquiry form
+    // 4. Click Send Inquiry and submit enquiry form
+    await page.getByRole('button', { name: 'Send Inquiry' }).click()
     await page.locator('input[name="name"]').fill('E2E Customer')
     await page.locator('input[name="mobile"]').fill(cartMobile)
     await page.locator('input[name="place"]').fill('KR Nagar')
@@ -240,7 +241,9 @@ test.describe('End-to-end enquiry flow', () => {
     await page.setExtraHTTPHeaders({ 'x-forwarded-for': testIp })
     await page.goto(`/product/${p1Slug}`)
     await page.waitForLoadState('networkidle')
-    const quickForm = page.locator('form').nth(1)
+    await page.getByRole('link', { name: 'Inquire Now' }).click()
+    await expect(page).toHaveURL(new RegExp(`/inquiry\\?product=${p1Slug}`), { timeout: 20000 })
+    const quickForm = page.locator('form').first()
     await quickForm.locator('input[name="name"]').fill('Quick E2E Buyer')
     await quickForm.locator('input[name="mobile"]').fill(quickMobile)
     await quickForm.locator('input[name="place"]').fill('Mysore')

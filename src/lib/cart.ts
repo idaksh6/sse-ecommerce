@@ -10,6 +10,7 @@ export type CartItem = {
   rate: number | null
   callForRate: boolean
   qty: number
+  imageUrl?: string | null
 }
 
 export function normalizeQty(raw: number): number {

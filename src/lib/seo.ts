@@ -46,12 +46,10 @@ function resolveOgImage(
 }
 
 export function buildCategoryMetadata(category: Category): Metadata {
-  const title = category.meta?.title?.trim() || `${category.name} | SSE Hardware`
-  const description =
-    category.meta?.description?.trim() ||
-    `Browse ${category.name} borewell pipes, collars, and plumbing supplies at SSE Hardware.`
+  const title = `${category.name} | SSE Hardware`
+  const description = `Browse ${category.name} borewell pipes, collars, and plumbing supplies at SSE Hardware.`
   const canonical = buildAbsoluteUrl(`/category/${category.slug}`)
-  const images = resolveOgImage(category.meta?.image, category.image, category.name)
+  const images = resolveOgImage(null, category.image, category.name)
 
   return {
     title,
@@ -68,14 +66,13 @@ export function buildCategoryMetadata(category: Category): Metadata {
 }
 
 export function buildProductMetadata(product: Product): Metadata {
-  const title = product.meta?.title?.trim() || `${product.name} | SSE Hardware`
+  const title = `${product.name} | SSE Hardware`
   const description =
-    product.meta?.description?.trim() ||
     product.shortSpec?.trim() ||
     `Enquire for ${product.name} at SSE Hardware (Sri Siddalingeshwara Enterprises).`
   const canonical = buildAbsoluteUrl(`/product/${product.slug}`)
   const firstImage = Array.isArray(product.images) ? product.images[0] : null
-  const images = resolveOgImage(product.meta?.image, firstImage, product.name)
+  const images = resolveOgImage(null, firstImage, product.name)
 
   return {
     title,

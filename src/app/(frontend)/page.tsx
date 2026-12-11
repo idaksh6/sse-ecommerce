@@ -168,13 +168,13 @@ export default async function HomePage() {
         accentCycle={['olive', 'olive', 'olive', 'olive']}
       />
 
-      <WhySseSection />
+      <WhySseSection content={siteContent.whySse} />
 
-      <AuthorizedBrandsSection brands={brands} />
+      <AuthorizedBrandsSection brands={brands} content={siteContent.authorizedBrands} />
 
-      <YardSupportCta settings={settings} />
+      <YardSupportCta settings={settings} content={siteContent.yardSupportCta} />
 
-      <VisitYardsBanner settings={settings} />
+      <VisitYardsBanner settings={settings} content={siteContent.visitYardsBanner} />
     </>
   )
 }

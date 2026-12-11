@@ -75,13 +75,50 @@ export type PublicSiteSettings = {
   companyName: string
   gstNumber: string | null
   topStripMessage: string | null
+  showPriceTag: boolean
   yards: NonNullable<SiteSetting['yards']>
+}
+
+export type PublicYardSupportCta = {
+  chip: string | null
+  heading: string | null
+  subtitle: string | null
+}
+
+export type PublicVisitYardsBanner = {
+  imageUrl: string | null
+  imageAlt: string | null
+  locationLabel: string | null
+  heading: string | null
+  subtitle: string | null
+}
+
+export type PublicWhySseItem = {
+  title: string
+  description: string
+  icon: string
+}
+
+export type PublicWhySse = {
+  chip: string | null
+  heading: string | null
+  subtitle: string | null
+  items: PublicWhySseItem[]
+}
+
+export type PublicAuthorizedBrandsContent = {
+  heading: string | null
+  subtitle: string | null
 }
 
 export type PublicSiteContent = {
   heroSlides: PublicHeroSlide[]
   stripBanner: PublicStripBanner | null
   pvcBanner: PublicPvcBanner | null
+  yardSupportCta: PublicYardSupportCta | null
+  visitYardsBanner: PublicVisitYardsBanner | null
+  whySse: PublicWhySse | null
+  authorizedBrands: PublicAuthorizedBrandsContent | null
 }
 
 const getClient = () => getPayload({ config })
@@ -268,6 +305,7 @@ export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
     companyName: doc.companyName || 'Sri Siddalingeshwara Enterprises',
     gstNumber: doc.gstNumber ?? null,
     topStripMessage: doc.topStripMessage ?? null,
+    showPriceTag: doc.showPriceTag !== false,
     yards: doc.yards ?? [],
   }
 }
@@ -332,9 +370,55 @@ export async function getPublicSiteContent(): Promise<PublicSiteContent> {
       }
     : null
 
+  const visitYardsMedia = resolveMediaUrl(doc.visitYardsBanner?.image)
+  const visitYardsBanner: PublicVisitYardsBanner | null = doc.visitYardsBanner
+    ? {
+        imageUrl: visitYardsMedia.url,
+        imageAlt: visitYardsMedia.alt,
+        locationLabel: doc.visitYardsBanner.locationLabel?.trim() || null,
+        heading: doc.visitYardsBanner.heading?.trim() || null,
+        subtitle: doc.visitYardsBanner.subtitle?.trim() || null,
+      }
+    : null
+
+  const yardSupportCta: PublicYardSupportCta | null = doc.yardSupportCta
+    ? {
+        chip: doc.yardSupportCta.chip?.trim() || null,
+        heading: doc.yardSupportCta.heading?.trim() || null,
+        subtitle: doc.yardSupportCta.subtitle?.trim() || null,
+      }
+    : null
+
+  const whySse: PublicWhySse | null = doc.whySse
+    ? {
+        chip: doc.whySse.chip?.trim() || null,
+        heading: doc.whySse.heading?.trim() || null,
+        subtitle: doc.whySse.subtitle?.trim() || null,
+        items: (doc.whySse.items ?? [])
+          .filter((item) => Boolean(item.title?.trim() && item.description?.trim()))
+          .slice(0, 4)
+          .map((item) => ({
+            title: item.title.trim(),
+            description: item.description.trim(),
+            icon: item.icon || 'verified',
+          })),
+      }
+    : null
+
+  const authorizedBrands: PublicAuthorizedBrandsContent | null = doc.authorizedBrands
+    ? {
+        heading: doc.authorizedBrands.heading?.trim() || null,
+        subtitle: doc.authorizedBrands.subtitle?.trim() || null,
+      }
+    : null
+
   return {
     heroSlides,
     stripBanner,
     pvcBanner,
+    yardSupportCta,
+    visitYardsBanner,
+    whySse,
+    authorizedBrands,
   }
 }

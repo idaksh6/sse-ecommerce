@@ -2,9 +2,16 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import React from 'react'
 
-import { listCategories } from '@/lib/catalogue'
+import { CategorySidebar } from '@/components/catalogue/CategorySidebar'
+import { ProductList } from '@/components/catalogue/ProductList'
+import {
+  getPublicSiteSettings,
+  listBrands,
+  listCategories,
+  queryProducts,
+} from '@/lib/catalogue'
+import { parseProductFilterParams, type RawSearchParams } from '@/lib/search-params'
 import { buildAbsoluteUrl } from '@/lib/seo'
-import type { Category, Media } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
 
@@ -23,39 +30,22 @@ export function generateMetadata(): Metadata {
   }
 }
 
-const FALLBACK_IMAGES: Array<{ match: string; src: string }> = [
-  { match: 'ms-casing', src: '/images/cat-ms-casing.jpg' },
-  { match: 'gi-casing', src: '/images/cat-gi-casing.jpg' },
-  { match: 'collar', src: '/images/cat-collars.jpg' },
-  { match: 'pvc', src: '/images/cat-pvc.jpg' },
-  { match: 'fitting', src: '/images/cat-fittings.jpg' },
-  { match: 'essential', src: '/images/cat-essentials.jpg' },
-]
-
-function getCategoryImage(cat: Category): string {
-  const media = typeof cat.image === 'object' && cat.image !== null ? (cat.image as Media) : null
-  if (media?.sizes?.card?.url || media?.url) {
-    return media.sizes?.card?.url || media.url || '/images/cat-essentials.jpg'
-  }
-  const haystack = `${cat.slug} ${cat.name}`.toLowerCase()
-  return (
-    FALLBACK_IMAGES.find((entry) => haystack.includes(entry.match))?.src ??
-    '/images/cat-essentials.jpg'
-  )
+type PageProps = {
+  searchParams?: Promise<RawSearchParams>
 }
 
-export default async function CategoriesPage() {
-  const categories = await listCategories()
-  const topLevel = categories.filter((c) => !c.parent)
-  const childrenByParent = new Map<number, typeof categories>()
+export default async function CategoriesPage({ searchParams }: PageProps = {}) {
+  const rawSearch = searchParams ? await searchParams : {}
+  const { query, values } = parseProductFilterParams(rawSearch)
 
-  for (const cat of categories) {
-    if (!cat.parent) continue
-    const parentId = typeof cat.parent === 'object' ? cat.parent.id : cat.parent
-    const list = childrenByParent.get(parentId) ?? []
-    list.push(cat)
-    childrenByParent.set(parentId, list)
-  }
+  const [brands, allCategories, products, settings] = await Promise.all([
+    listBrands(),
+    listCategories(),
+    queryProducts(query),
+    getPublicSiteSettings(),
+  ])
+
+  const primaryYard = settings.yards[0]
 
   return (
     <>
@@ -64,64 +54,41 @@ export default async function CategoriesPage() {
           <nav className="breadcrumbs" aria-label="Breadcrumb">
             <Link href="/">Home</Link>
             <span aria-hidden="true">/</span>
-            <span>Categories</span>
+            <span>Catalog</span>
           </nav>
-          <h1>Categories</h1>
-          <p className="inner-hero-sub">
-            Explore borewell casing pipes, threaded MS &amp; GI collars, rigid PVC lines, and
-            site fittings stocked across our yards.
-          </p>
+          <h1>Product Catalog</h1>
         </div>
       </section>
 
       <section className="section section--cream">
-        <div className="container">
-          {topLevel.length === 0 ? (
-            <div className="empty-state">
-              <p>No categories added yet.</p>
-              <Link className="btn btn-white btn-sm" href="/">
-                Back to Home
-              </Link>
+        <div className="container cat-layout">
+          <CategorySidebar
+            action="/categories"
+            activeCategoryId={0}
+            activeParentId={null}
+            activeSlug=""
+            brands={brands}
+            categories={allCategories}
+            values={values}
+          />
+
+          <div className="cat-main">
+            <div className="cat-main-head">
+              <div className="cat-main-title-wrap">
+                <h2 className="cat-main-title">All Products</h2>
+                <span className="cat-main-count">
+                  {products.totalDocs} {products.totalDocs === 1 ? 'product' : 'products'}
+                </span>
+              </div>
             </div>
-          ) : (
-            <div className="categories-hub-grid">
-              {topLevel.map((cat) => {
-                const children = childrenByParent.get(cat.id) ?? []
-                const imgSrc = getCategoryImage(cat)
-                return (
-                  <article className="category-hub-card" key={cat.id}>
-                    <Link className="cat-media" href={`/category/${cat.slug}`}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={imgSrc} width={800} height={600} alt={cat.name} loading="lazy" />
-                    </Link>
-                    <div className="category-hub-body">
-                      <h2>
-                        <Link href={`/category/${cat.slug}`}>{cat.name}</Link>
-                      </h2>
-                      {children.length > 0 ? (
-                        <div className="category-hub-children">
-                          {children.map((child) => (
-                            <Link
-                              className="pill-link"
-                              href={`/category/${child.slug}`}
-                              key={child.id}
-                            >
-                              {child.name}
-                            </Link>
-                          ))}
-                        </div>
-                      ) : null}
-                      <div style={{ marginTop: 'auto' }}>
-                        <Link className="btn btn-orange btn-sm" href={`/category/${cat.slug}`}>
-                          View products
-                        </Link>
-                      </div>
-                    </div>
-                  </article>
-                )
-              })}
-            </div>
-          )}
+
+            <ProductList
+              basePath="/categories"
+              queryParams={values}
+              result={products}
+              whatsappPhone={primaryYard?.whatsapp || primaryYard?.phone}
+            />
+          </div>
         </div>
       </section>
     </>

@@ -67,12 +67,12 @@ export interface Config {
   };
   blocks: {};
   collections: {
-    users: User;
-    media: Media;
+    enquiries: Enquiry;
+    products: Product;
     categories: Category;
     brands: Brand;
-    products: Product;
-    enquiries: Enquiry;
+    media: Media;
+    users: User;
     'enquiry-rate-limits': EnquiryRateLimit;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -81,12 +81,12 @@ export interface Config {
   };
   collectionsJoins: {};
   collectionsSelect: {
-    users: UsersSelect<false> | UsersSelect<true>;
-    media: MediaSelect<false> | MediaSelect<true>;
+    enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
+    products: ProductsSelect<false> | ProductsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
     brands: BrandsSelect<false> | BrandsSelect<true>;
-    products: ProductsSelect<false> | ProductsSelect<true>;
-    enquiries: EnquiriesSelect<false> | EnquiriesSelect<true>;
+    media: MediaSelect<false> | MediaSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     'enquiry-rate-limits': EnquiryRateLimitsSelect<false> | EnquiryRateLimitsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -98,12 +98,12 @@ export interface Config {
   };
   fallbackLocale: null;
   globals: {
-    'site-settings': SiteSetting;
     'site-content': SiteContent;
+    'site-settings': SiteSetting;
   };
   globalsSelect: {
-    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
     'site-content': SiteContentSelect<false> | SiteContentSelect<true>;
+    'site-settings': SiteSettingsSelect<false> | SiteSettingsSelect<true>;
   };
   locale: null;
   widgets: {
@@ -134,33 +134,125 @@ export interface UserAuthOperations {
   };
 }
 /**
- * Staff admin accounts with full backend access.
+ * Customer quote requests from Cart and Product pages.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users".
+ * via the `definition` "enquiries".
  */
-export interface User {
+export interface Enquiry {
   id: number;
-  name?: string | null;
+  /**
+   * Auto-generated enquiry reference number.
+   */
+  referenceCode?: string | null;
+  name: string;
+  mobile: string;
+  place: string;
+  note?: string | null;
+  items: {
+    product?: (number | null) | Product;
+    productName: string;
+    size: string;
+    qty: number;
+    unit?: string | null;
+    rate?: number | null;
+    id?: string | null;
+  }[];
+  source: 'cart' | 'quick_form' | 'product_page';
+  status: 'new' | 'called' | 'quoted' | 'won' | 'lost';
+  /**
+   * Follow-up notes, quoted rates, or delivery details.
+   */
+  staffNotes?: string | null;
   updatedAt: string;
   createdAt: string;
-  email: string;
-  resetPasswordToken?: string | null;
-  resetPasswordExpiration?: string | null;
-  salt?: string | null;
-  hash?: string | null;
-  resetPasswordRequestedAt?: string | null;
-  loginAttempts?: number | null;
-  lockUntil?: string | null;
-  sessions?:
-    | {
-        id: string;
-        createdAt?: string | null;
-        expiresAt: string;
-      }[]
-    | null;
-  password?: string | null;
-  collection: 'users';
+}
+/**
+ * Pipes, collars, fittings, size variants, and INR rates.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products".
+ */
+export interface Product {
+  id: number;
+  name: string;
+  /**
+   * Auto-generated from name if left blank.
+   */
+  slug: string;
+  inStock?: boolean | null;
+  featured?: boolean | null;
+  category: number | Category;
+  brand?: (number | null) | Brand;
+  /**
+   * Short one-line specification shown on product cards.
+   */
+  shortSpec?: string | null;
+  tags?: ('borewell' | 'collar' | 'pvc' | 'gi' | 'ms' | 'plumbing' | 'fittings')[] | null;
+  images?: (number | Media)[] | null;
+  description?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * When enabled, size rates are optional and customers see "Call for rate".
+   */
+  callForRate?: boolean | null;
+  sizes: {
+    /**
+     * e.g. 6 inch, 110 mm
+     */
+    size: string;
+    /**
+     * e.g. Heavy, Class B, 4.5 mm
+     */
+    classOrThickness?: string | null;
+    /**
+     * INR (unless Call for rate)
+     */
+    rate?: number | null;
+    unit: 'per piece' | 'per metre' | 'per kg' | 'per length';
+    id?: string | null;
+  }[];
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Organize products into categories and optional subcategories.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  name: string;
+  /**
+   * Auto-generated from name if left blank.
+   */
+  slug: string;
+  /**
+   * Optional top-level parent category (one level of nesting only).
+   */
+  parent?: (number | null) | Category;
+  image?: (number | null) | Media;
+  /**
+   * Lower numbers appear first.
+   */
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Product photos, brand logos, and homepage banner images.
@@ -213,39 +305,6 @@ export interface Media {
   };
 }
 /**
- * Organize products into categories and optional subcategories.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories".
- */
-export interface Category {
-  id: number;
-  name: string;
-  /**
-   * Auto-generated from name if left blank.
-   */
-  slug: string;
-  /**
-   * Optional top-level parent category (one level of nesting only).
-   */
-  parent?: (number | null) | Category;
-  /**
-   * Lower numbers appear first.
-   */
-  sortOrder?: number | null;
-  image?: (number | null) | Media;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
-  };
-  updatedAt: string;
-  createdAt: string;
-}
-/**
  * Partner brands and Authorized Brands marquee logos.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -264,108 +323,33 @@ export interface Brand {
   createdAt: string;
 }
 /**
- * Pipes, collars, fittings, size variants, and INR rates.
+ * Staff admin accounts with full backend access.
  *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "products".
+ * via the `definition` "users".
  */
-export interface Product {
+export interface User {
   id: number;
-  name: string;
-  /**
-   * Auto-generated from name if left blank.
-   */
-  slug: string;
-  category: number | Category;
-  brand?: (number | null) | Brand;
-  /**
-   * Short one-line specification shown on product cards.
-   */
-  shortSpec?: string | null;
-  images?: (number | Media)[] | null;
-  description?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * When enabled, size rates are optional and customers see "Call for rate".
-   */
-  callForRate?: boolean | null;
-  sizes: {
-    /**
-     * e.g. 6 inch, 110 mm
-     */
-    size: string;
-    /**
-     * e.g. Heavy, Class B, 4.5 mm
-     */
-    classOrThickness?: string | null;
-    /**
-     * INR (unless Call for rate)
-     */
-    rate?: number | null;
-    unit: 'per piece' | 'per metre' | 'per kg' | 'per length';
-    id?: string | null;
-  }[];
-  inStock?: boolean | null;
-  featured?: boolean | null;
-  tags?: ('borewell' | 'collar' | 'pvc' | 'gi' | 'ms' | 'plumbing' | 'fittings')[] | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (number | null) | Media;
-  };
+  name?: string | null;
   updatedAt: string;
   createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * Customer quote requests from Cart and Product pages.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "enquiries".
- */
-export interface Enquiry {
-  id: number;
-  /**
-   * Auto-generated enquiry reference number.
-   */
-  referenceCode?: string | null;
-  name: string;
-  mobile: string;
-  place: string;
-  note?: string | null;
-  items: {
-    product?: (number | null) | Product;
-    productName: string;
-    size: string;
-    qty: number;
-    unit?: string | null;
-    rate?: number | null;
-    id?: string | null;
-  }[];
-  source: 'cart' | 'quick_form' | 'product_page';
-  status: 'new' | 'called' | 'quoted' | 'won' | 'lost';
-  /**
-   * Follow-up notes, quoted rates, or delivery details.
-   */
-  staffNotes?: string | null;
-  updatedAt: string;
-  createdAt: string;
+  email: string;
+  resetPasswordToken?: string | null;
+  resetPasswordExpiration?: string | null;
+  salt?: string | null;
+  hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
+  loginAttempts?: number | null;
+  lockUntil?: string | null;
+  sessions?:
+    | {
+        id: string;
+        createdAt?: string | null;
+        expiresAt: string;
+      }[]
+    | null;
+  password?: string | null;
+  collection: 'users';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -403,12 +387,12 @@ export interface PayloadLockedDocument {
   id: number;
   document?:
     | ({
-        relationTo: 'users';
-        value: number | User;
+        relationTo: 'enquiries';
+        value: number | Enquiry;
       } | null)
     | ({
-        relationTo: 'media';
-        value: number | Media;
+        relationTo: 'products';
+        value: number | Product;
       } | null)
     | ({
         relationTo: 'categories';
@@ -419,12 +403,12 @@ export interface PayloadLockedDocument {
         value: number | Brand;
       } | null)
     | ({
-        relationTo: 'products';
-        value: number | Product;
+        relationTo: 'media';
+        value: number | Media;
       } | null)
     | ({
-        relationTo: 'enquiries';
-        value: number | Enquiry;
+        relationTo: 'users';
+        value: number | User;
       } | null)
     | ({
         relationTo: 'enquiry-rate-limits';
@@ -474,27 +458,84 @@ export interface PayloadMigration {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
+ * via the `definition` "enquiries_select".
  */
-export interface UsersSelect<T extends boolean = true> {
+export interface EnquiriesSelect<T extends boolean = true> {
+  referenceCode?: T;
   name?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
+  mobile?: T;
+  place?: T;
+  note?: T;
+  items?:
     | T
     | {
+        product?: T;
+        productName?: T;
+        size?: T;
+        qty?: T;
+        unit?: T;
+        rate?: T;
         id?: T;
-        createdAt?: T;
-        expiresAt?: T;
       };
+  source?: T;
+  status?: T;
+  staffNotes?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "products_select".
+ */
+export interface ProductsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  inStock?: T;
+  featured?: T;
+  category?: T;
+  brand?: T;
+  shortSpec?: T;
+  tags?: T;
+  images?: T;
+  description?: T;
+  callForRate?: T;
+  sizes?:
+    | T
+    | {
+        size?: T;
+        classOrThickness?: T;
+        rate?: T;
+        unit?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  parent?: T;
+  image?: T;
+  sortOrder?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brands_select".
+ */
+export interface BrandsSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  logo?: T;
+  showInAuthorizedBrands?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -550,98 +591,27 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories_select".
+ * via the `definition` "users_select".
  */
-export interface CategoriesSelect<T extends boolean = true> {
+export interface UsersSelect<T extends boolean = true> {
   name?: T;
-  slug?: T;
-  parent?: T;
-  sortOrder?: T;
-  image?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-      };
   updatedAt?: T;
   createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "brands_select".
- */
-export interface BrandsSelect<T extends boolean = true> {
-  name?: T;
-  slug?: T;
-  logo?: T;
-  showInAuthorizedBrands?: T;
-  updatedAt?: T;
-  createdAt?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "products_select".
- */
-export interface ProductsSelect<T extends boolean = true> {
-  name?: T;
-  slug?: T;
-  category?: T;
-  brand?: T;
-  shortSpec?: T;
-  images?: T;
-  description?: T;
-  callForRate?: T;
-  sizes?:
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
     | T
     | {
-        size?: T;
-        classOrThickness?: T;
-        rate?: T;
-        unit?: T;
         id?: T;
+        createdAt?: T;
+        expiresAt?: T;
       };
-  inStock?: T;
-  featured?: T;
-  tags?: T;
-  meta?:
-    | T
-    | {
-        title?: T;
-        description?: T;
-        image?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  _status?: T;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "enquiries_select".
- */
-export interface EnquiriesSelect<T extends boolean = true> {
-  referenceCode?: T;
-  name?: T;
-  mobile?: T;
-  place?: T;
-  note?: T;
-  items?:
-    | T
-    | {
-        product?: T;
-        productName?: T;
-        size?: T;
-        qty?: T;
-        unit?: T;
-        rate?: T;
-        id?: T;
-      };
-  source?: T;
-  status?: T;
-  staffNotes?: T;
-  updatedAt?: T;
-  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -694,51 +664,7 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
- * Company info, GST number, top strip message, enquiry alert email, and yards.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "site-settings".
- */
-export interface SiteSetting {
-  id: number;
-  /**
-   * Legal/company name shown in footer and structured data.
-   */
-  companyName?: string | null;
-  gstNumber?: string | null;
-  /**
-   * Short announcement shown in the top header strip.
-   */
-  topStripMessage?: string | null;
-  /**
-   * Receives email alerts for every customer enquiry.
-   */
-  enquiryEmail?: string | null;
-  /**
-   * Add your yards/branches shown in the footer and thank-you page.
-   */
-  yards?:
-    | {
-        /**
-         * e.g. Head Office — K.R. Nagar, Mysore Branch
-         */
-        name: string;
-        /**
-         * e.g. Mon–Sat · 9:00 AM – 7:00 PM
-         */
-        timings?: string | null;
-        phone: string;
-        whatsapp?: string | null;
-        address: string;
-        mapLink?: string | null;
-        id?: string | null;
-      }[]
-    | null;
-  updatedAt?: string | null;
-  createdAt?: string | null;
-}
-/**
- * Manage homepage hero slides (max 5) and promotional banners.
+ * Manage homepage hero slides (max 5), promo banners, Why SSE Hardware?, and Authorized Brands headings.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "site-content".
@@ -811,32 +737,94 @@ export interface SiteContent {
     buttonLabel?: string | null;
     buttonLink?: string | null;
   };
+  yardSupportCta?: {
+    chip?: string | null;
+    heading?: string | null;
+    subtitle?: string | null;
+  };
+  visitYardsBanner?: {
+    /**
+     * Landscape banner: min 1200×500 px, recommended 1280×720 px, max 2 MB.
+     */
+    image?: (number | null) | Media;
+    /**
+     * Defaults to yard names from Site Settings if blank
+     */
+    locationLabel?: string | null;
+    heading?: string | null;
+    subtitle?: string | null;
+  };
+  whySse?: {
+    chip?: string | null;
+    heading?: string | null;
+    subtitle?: string | null;
+    items?:
+      | {
+          title: string;
+          icon?:
+            ('local_shipping' | 'verified' | 'workspace_premium' | 'support_agent' | 'inventory_2' | 'speed') | null;
+          description: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  /**
+   * Brand cards and logos come from Catalogue → Brands (where "Show in Authorized Brands" is checked).
+   */
+  authorizedBrands?: {
+    heading?: string | null;
+    subtitle?: string | null;
+  };
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
+ * Company info, GST number, top strip message, enquiry alert email, and yards.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "site-settings_select".
+ * via the `definition` "site-settings".
  */
-export interface SiteSettingsSelect<T extends boolean = true> {
-  companyName?: T;
-  gstNumber?: T;
-  topStripMessage?: T;
-  enquiryEmail?: T;
+export interface SiteSetting {
+  id: number;
+  /**
+   * Legal/company name shown in footer and structured data.
+   */
+  companyName?: string | null;
+  gstNumber?: string | null;
+  /**
+   * Short announcement shown in the top header strip.
+   */
+  topStripMessage?: string | null;
+  /**
+   * Receives email alerts for every customer enquiry.
+   */
+  enquiryEmail?: string | null;
+  /**
+   * When enabled (default), product rates and price tags are shown across cards, product pages, and enquiry forms. Uncheck to hide all prices and show "Enquire for rate" instead.
+   */
+  showPriceTag?: boolean | null;
+  /**
+   * Add your yards/branches shown in the footer and thank-you page.
+   */
   yards?:
-    | T
     | {
-        name?: T;
-        timings?: T;
-        phone?: T;
-        whatsapp?: T;
-        address?: T;
-        mapLink?: T;
-        id?: T;
-      };
-  updatedAt?: T;
-  createdAt?: T;
-  globalType?: T;
+        /**
+         * e.g. Head Office — K.R. Nagar, Mysore Branch
+         */
+        name: string;
+        /**
+         * e.g. Mon–Sat · 9:00 AM – 7:00 PM
+         */
+        timings?: string | null;
+        phone: string;
+        whatsapp?: string | null;
+        address: string;
+        mapLink?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -882,6 +870,67 @@ export interface SiteContentSelect<T extends boolean = true> {
         subtitle?: T;
         buttonLabel?: T;
         buttonLink?: T;
+      };
+  yardSupportCta?:
+    | T
+    | {
+        chip?: T;
+        heading?: T;
+        subtitle?: T;
+      };
+  visitYardsBanner?:
+    | T
+    | {
+        image?: T;
+        locationLabel?: T;
+        heading?: T;
+        subtitle?: T;
+      };
+  whySse?:
+    | T
+    | {
+        chip?: T;
+        heading?: T;
+        subtitle?: T;
+        items?:
+          | T
+          | {
+              title?: T;
+              icon?: T;
+              description?: T;
+              id?: T;
+            };
+      };
+  authorizedBrands?:
+    | T
+    | {
+        heading?: T;
+        subtitle?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-settings_select".
+ */
+export interface SiteSettingsSelect<T extends boolean = true> {
+  companyName?: T;
+  gstNumber?: T;
+  topStripMessage?: T;
+  enquiryEmail?: T;
+  showPriceTag?: T;
+  yards?:
+    | T
+    | {
+        name?: T;
+        timings?: T;
+        phone?: T;
+        whatsapp?: T;
+        address?: T;
+        mapLink?: T;
+        id?: T;
       };
   updatedAt?: T;
   createdAt?: T;

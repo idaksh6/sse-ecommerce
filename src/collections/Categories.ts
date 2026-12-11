@@ -16,9 +16,10 @@ export const Categories: CollectionConfig = {
   slug: 'categories',
   admin: {
     group: 'Catalogue',
+    hideAPIURL: true,
     description: 'Organize products into categories and optional subcategories.',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'slug', 'parent', 'sortOrder'],
+    defaultColumns: ['name', 'parent', 'slug'],
   },
   defaultSort: 'sortOrder',
   access: {
@@ -73,7 +74,12 @@ export const Categories: CollectionConfig = {
           name: 'name',
           type: 'text',
           required: true,
-          admin: { width: '55%' },
+          admin: {
+            width: '55%',
+            components: {
+              Cell: './components/admin/CategoryNameCell#CategoryNameCell',
+            },
+          },
         },
         {
           name: 'slug',
@@ -104,9 +110,15 @@ export const Categories: CollectionConfig = {
               ? { and: [{ id: { not_equals: id } }, { parent: { exists: false } }] }
               : { parent: { exists: false } },
           admin: {
-            width: '65%',
+            width: '45%',
             description: 'Optional top-level parent category (one level of nesting only).',
           },
+        },
+        {
+          name: 'image',
+          type: 'upload',
+          relationTo: 'media',
+          admin: { width: '55%' },
         },
         {
           name: 'sortOrder',
@@ -114,15 +126,11 @@ export const Categories: CollectionConfig = {
           defaultValue: 0,
           admin: {
             width: '35%',
+            hidden: true,
             description: 'Lower numbers appear first.',
           },
         },
       ],
-    },
-    {
-      name: 'image',
-      type: 'upload',
-      relationTo: 'media',
     },
   ],
 }

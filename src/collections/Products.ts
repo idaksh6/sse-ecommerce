@@ -48,6 +48,7 @@ export const Products: CollectionConfig = {
   slug: 'products',
   admin: {
     group: 'Catalogue',
+    hideAPIURL: true,
     description: 'Pipes, collars, fittings, size variants, and INR rates.',
     useAsTitle: 'name',
     defaultColumns: ['name', 'category', 'brand', 'sizes', '_status', 'inStock', 'featured'],
@@ -105,7 +106,7 @@ export const Products: CollectionConfig = {
                   name: 'name',
                   type: 'text',
                   required: true,
-                  admin: { width: '60%' },
+                  admin: { width: '55%' },
                 },
                 {
                   name: 'slug',
@@ -117,8 +118,37 @@ export const Products: CollectionConfig = {
                     beforeValidate: [slugBeforeValidate('name')],
                   },
                   admin: {
-                    width: '40%',
+                    width: '45%',
                     description: 'Auto-generated from name if left blank.',
+                  },
+                },
+              ],
+            },
+            {
+              type: 'row',
+              fields: [
+                {
+                  name: 'inStock',
+                  type: 'checkbox',
+                  defaultValue: true,
+                  label: 'In stock',
+                  admin: {
+                    width: '50%',
+                    components: {
+                      Cell: './components/admin/ProductStockCell#ProductStockCell',
+                    },
+                  },
+                },
+                {
+                  name: 'featured',
+                  type: 'checkbox',
+                  defaultValue: false,
+                  label: 'Featured on homepage',
+                  admin: {
+                    width: '50%',
+                    components: {
+                      Cell: './components/admin/ProductFeaturedCell#ProductFeaturedCell',
+                    },
                   },
                 },
               ],
@@ -144,21 +174,41 @@ export const Products: CollectionConfig = {
               ],
             },
             {
-              name: 'shortSpec',
-              type: 'text',
-              admin: {
-                description: 'Short one-line specification shown on product cards.',
-              },
+              type: 'row',
+              fields: [
+                {
+                  name: 'shortSpec',
+                  type: 'text',
+                  admin: {
+                    width: '65%',
+                    description: 'Short one-line specification shown on product cards.',
+                  },
+                },
+                {
+                  name: 'tags',
+                  type: 'select',
+                  hasMany: true,
+                  options: TAG_OPTIONS,
+                  admin: { width: '35%' },
+                },
+              ],
             },
             {
-              name: 'images',
-              type: 'upload',
-              relationTo: 'media',
-              hasMany: true,
-            },
-            {
-              name: 'description',
-              type: 'richText',
+              type: 'row',
+              fields: [
+                {
+                  name: 'images',
+                  type: 'upload',
+                  relationTo: 'media',
+                  hasMany: true,
+                  admin: { width: '45%' },
+                },
+                {
+                  name: 'description',
+                  type: 'richText',
+                  admin: { width: '55%' },
+                },
+              ],
             },
           ],
         },
@@ -233,46 +283,6 @@ export const Products: CollectionConfig = {
                   ],
                 },
               ],
-            },
-          ],
-        },
-        {
-          label: 'Visibility & Tags',
-          fields: [
-            {
-              type: 'row',
-              fields: [
-                {
-                  name: 'inStock',
-                  type: 'checkbox',
-                  defaultValue: true,
-                  label: 'In stock',
-                  admin: {
-                    width: '50%',
-                    components: {
-                      Cell: './components/admin/ProductStockCell#ProductStockCell',
-                    },
-                  },
-                },
-                {
-                  name: 'featured',
-                  type: 'checkbox',
-                  defaultValue: false,
-                  label: 'Featured on homepage',
-                  admin: {
-                    width: '50%',
-                    components: {
-                      Cell: './components/admin/ProductFeaturedCell#ProductFeaturedCell',
-                    },
-                  },
-                },
-              ],
-            },
-            {
-              name: 'tags',
-              type: 'select',
-              hasMany: true,
-              options: TAG_OPTIONS,
             },
           ],
         },

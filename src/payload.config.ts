@@ -1,5 +1,4 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
-import { seoPlugin } from '@payloadcms/plugin-seo'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import path from 'path'
 import { buildConfig } from 'payload'
@@ -43,8 +42,8 @@ export default buildConfig({
       },
     },
   },
-  collections: [Users, Media, Categories, Brands, Products, Enquiries, EnquiryRateLimits],
-  globals: [SiteSettings, SiteContent],
+  collections: [Enquiries, Products, Categories, Brands, Media, Users, EnquiryRateLimits],
+  globals: [SiteContent, SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
   typescript: {
@@ -60,25 +59,5 @@ export default buildConfig({
     migrationDir: path.resolve(dirname, 'migrations'),
   }),
   sharp,
-  plugins: [
-    seoPlugin({
-      collections: ['products', 'categories'],
-      uploadsCollection: 'media',
-      tabbedUI: true,
-      generateTitle: ({ doc }) => (doc?.name ? `${doc.name} | SSE Hardware` : 'SSE Hardware'),
-      generateDescription: ({ doc }) =>
-        doc?.shortSpec ||
-        (doc?.name
-          ? `Buy ${doc.name} from SSE Hardware (Sri Siddalingeshwara Enterprises).`
-          : ''),
-      generateImage: ({ doc }) => (Array.isArray(doc?.images) ? doc.images[0] : doc?.image),
-      generateURL: ({ collectionConfig, doc }) => {
-        const base = process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'
-        const slug = doc?.slug || ''
-        return collectionConfig?.slug === 'categories'
-          ? `${base}/category/${slug}`
-          : `${base}/product/${slug}`
-      },
-    }),
-  ],
+  plugins: [],
 })

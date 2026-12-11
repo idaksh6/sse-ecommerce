@@ -5,12 +5,26 @@ import { usePathname, useRouter } from 'next/navigation'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { useCart } from '@/components/cart/CartProvider'
+import { PriceVisibilityProvider } from '@/components/ui/PriceVisibilityContext'
 import type { PublicSiteSettings } from '@/lib/catalogue'
 import { buildTelLink, buildWhatsAppLink } from '@/lib/contact-links'
 
-type NavCategory = {
+export type NavCategoryProduct = {
+  id: number
   name: string
   slug: string
+}
+
+export type NavCategory = {
+  id: number
+  name: string
+  slug: string
+  parentId: number | null
+  products?: NavCategoryProduct[]
+}
+
+type CategoryTreeNode = NavCategory & {
+  children: NavCategory[]
 }
 
 type SiteShellProps = {
@@ -32,7 +46,8 @@ export function SiteShell({ settings, categories, children }: SiteShellProps) {
   const { items, hydrated } = useCart()
 
   const [menuOpen, setMenuOpen] = useState(false)
-  const [openGroup, setOpenGroup] = useState<string | null>(null)
+  const [openGroup, setOpenGroup] = useState<number | null>(null)
+  const [catalogOpen, setCatalogOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchMsg, setSearchMsg] = useState('')
@@ -53,16 +68,30 @@ export function SiteShell({ settings, categories, children }: SiteShellProps) {
       customText: 'Hello SSE Hardware, I would like to enquire',
     }) || 'https://wa.me/919449775846?text=Hello%20SSE%20Hardware%2C%20I%20would%20like%20to%20enquire'
 
+  const categoryTree = useMemo<CategoryTreeNode[]>(() => {
+    const childrenByParent = new Map<number, NavCategory[]>()
+    for (const cat of categories) {
+      if (cat.parentId == null) continue
+      const list = childrenByParent.get(cat.parentId) ?? []
+      list.push(cat)
+      childrenByParent.set(cat.parentId, list)
+    }
+    return categories
+      .filter((c) => c.parentId == null)
+      .map((top) => ({
+        ...top,
+        children: childrenByParent.get(top.id) ?? [],
+      }))
+  }, [categories])
+
   const categoryByKeyword = useMemo(() => {
     const findSlug = (kw: string, fallback: string) =>
       categories.find((c) => c.slug.includes(kw) || c.name.toLowerCase().includes(kw))?.slug ||
       fallback
     return {
       msCasing: findSlug('ms-casing', 'ms-casing-pipes'),
-      giCasing: findSlug('gi-casing', 'gi-casing-pipes'),
       collars: findSlug('collar', 'ms-gi-collars'),
       pvc: findSlug('pvc', 'pvc-pipes'),
-      fittings: findSlug('fitting', 'pipe-fittings'),
       essentials: findSlug('essential', 'hardware-essentials'),
     }
   }, [categories])
@@ -92,8 +121,13 @@ export function SiteShell({ settings, categories, children }: SiteShellProps) {
   }, [menuOpen, searchOpen])
 
   useEffect(() => {
+    setCatalogOpen(false)
+  }, [pathname])
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
+        setCatalogOpen(false)
         if (menuOpen) closeMenu()
         if (searchOpen) closeSearch()
       }
@@ -155,13 +189,8 @@ export function SiteShell({ settings, categories, children }: SiteShellProps) {
         Skip to content
       </a>
 
-      {/* Mobile / Tablet Slide-in Drawer */}
-      <div
-        id="menu-overlay"
-        className="overlay"
-        hidden={!menuOpen}
-        onClick={closeMenu}
-      />
+      {/* Mobile / Tablet Slide-in Drawer (Johnson-style category accordions) */}
+      <div id="menu-overlay" className="overlay" hidden={!menuOpen} onClick={closeMenu} />
       <aside
         ref={drawerRef}
         id="menu-drawer"
@@ -207,114 +236,56 @@ export function SiteShell({ settings, categories, children }: SiteShellProps) {
             href="/categories"
             onClick={() => setMenuOpen(false)}
           >
-            All Categories
+            Catalog
           </Link>
 
-          <div className="drawer-group">
-            <button
-              type="button"
-              className="drawer-toggle"
-              aria-expanded={openGroup === 'pipes'}
-              aria-controls="sub-pipes"
-              onClick={() => setOpenGroup(openGroup === 'pipes' ? null : 'pipes')}
-            >
-              <span>Pipes</span>
-              <span className="ms" aria-hidden="true">
-                expand_more
-              </span>
-            </button>
-            <div className="drawer-sub" id="sub-pipes" hidden={openGroup !== 'pipes'}>
-              <Link
-                href={`/category/${categoryByKeyword.msCasing}`}
-                onClick={() => setMenuOpen(false)}
-              >
-                MS Casing Pipes
-              </Link>
-              <Link
-                href={`/category/${categoryByKeyword.giCasing}`}
-                onClick={() => setMenuOpen(false)}
-              >
-                GI Casing Pipes
-              </Link>
-              <Link href={`/category/${categoryByKeyword.pvc}`} onClick={() => setMenuOpen(false)}>
-                PVC Pipes
-              </Link>
-              <Link href="/search?q=Slotted" onClick={() => setMenuOpen(false)}>
-                Slotted Screen Pipes
-              </Link>
-            </div>
-          </div>
+          {categoryTree.map((cat) => {
+            const isActiveCat = pathname === `/category/${cat.slug}`
+            if (cat.children.length === 0) {
+              return (
+                <Link
+                  key={cat.id}
+                  className={`drawer-link${isActiveCat ? ' is-active' : ''}`}
+                  href={`/category/${cat.slug}`}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {cat.name}
+                </Link>
+              )
+            }
+            const expanded = openGroup === cat.id
+            return (
+              <div key={cat.id} className="drawer-group">
+                <button
+                  type="button"
+                  className="drawer-toggle"
+                  aria-expanded={expanded}
+                  aria-controls={`sub-cat-${cat.id}`}
+                  onClick={() => setOpenGroup(expanded ? null : cat.id)}
+                >
+                  <span>{cat.name}</span>
+                  <span className="ms" aria-hidden="true">
+                    expand_more
+                  </span>
+                </button>
+                <div className="drawer-sub" id={`sub-cat-${cat.id}`} hidden={!expanded}>
+                  <Link href={`/category/${cat.slug}`} onClick={() => setMenuOpen(false)}>
+                    All {cat.name}
+                  </Link>
+                  {cat.children.map((sub) => (
+                    <Link
+                      key={sub.id}
+                      href={`/category/${sub.slug}`}
+                      onClick={() => setMenuOpen(false)}
+                    >
+                      {sub.name}
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )
+          })}
 
-          <div className="drawer-group">
-            <button
-              type="button"
-              className="drawer-toggle"
-              aria-expanded={openGroup === 'collars'}
-              aria-controls="sub-collars"
-              onClick={() => setOpenGroup(openGroup === 'collars' ? null : 'collars')}
-            >
-              <span>Collars</span>
-              <span className="ms" aria-hidden="true">
-                expand_more
-              </span>
-            </button>
-            <div className="drawer-sub" id="sub-collars" hidden={openGroup !== 'collars'}>
-              <Link
-                href={`/category/${categoryByKeyword.collars}`}
-                onClick={() => setMenuOpen(false)}
-              >
-                MS &amp; GI Collars
-              </Link>
-              <Link href="/search?q=Collar" onClick={() => setMenuOpen(false)}>
-                Heavy Threaded Collars
-              </Link>
-            </div>
-          </div>
-
-          <Link
-            className="drawer-link"
-            href={`/category/${categoryByKeyword.pvc}`}
-            onClick={() => setMenuOpen(false)}
-          >
-            PVC
-          </Link>
-
-          <div className="drawer-group">
-            <button
-              type="button"
-              className="drawer-toggle"
-              aria-expanded={openGroup === 'fittings'}
-              aria-controls="sub-fittings"
-              onClick={() => setOpenGroup(openGroup === 'fittings' ? null : 'fittings')}
-            >
-              <span>Fittings</span>
-              <span className="ms" aria-hidden="true">
-                expand_more
-              </span>
-            </button>
-            <div className="drawer-sub" id="sub-fittings" hidden={openGroup !== 'fittings'}>
-              <Link
-                href={`/category/${categoryByKeyword.fittings}`}
-                onClick={() => setMenuOpen(false)}
-              >
-                Pipe Fittings
-              </Link>
-              <Link
-                href={`/category/${categoryByKeyword.essentials}`}
-                onClick={() => setMenuOpen(false)}
-              >
-                Flanges, Shoes &amp; Bits
-              </Link>
-            </div>
-          </div>
-
-          <Link
-            className="drawer-link"
-            href={`/category/${categoryByKeyword.essentials}`}
-            onClick={() => setMenuOpen(false)}
-          >
-            Essentials
-          </Link>
           <Link className="drawer-link" href="/#why" onClick={() => setMenuOpen(false)}>
             Why SSE
           </Link>
@@ -407,7 +378,7 @@ export function SiteShell({ settings, categories, children }: SiteShellProps) {
         <p>{topStripText}</p>
       </div>
 
-      {/* Sticky Header */}
+      {/* Sticky 2-Tier Header (Brand Bar + Johnson-Pipes-style Category Menu Bar) */}
       <header className="site-header">
         <div className="container header-bar">
           <button
@@ -435,40 +406,23 @@ export function SiteShell({ settings, categories, children }: SiteShellProps) {
             />
           </Link>
 
-          <nav className="main-nav" aria-label="Main">
-            <Link
-              href="/"
-              className={pathname === '/' ? 'is-active' : undefined}
-              aria-current={pathname === '/' ? 'page' : undefined}
-            >
-              Home
-            </Link>
-            <Link
-              href="/categories"
-              className={pathname === '/categories' ? 'is-active' : undefined}
-            >
-              Categories
-            </Link>
-            <Link href={`/category/${categoryByKeyword.msCasing}`}>
-              Pipes <span className="caret" aria-hidden="true" />
-            </Link>
-            <Link href={`/category/${categoryByKeyword.collars}`}>
-              Collars <span className="caret" aria-hidden="true" />
-            </Link>
-            <Link href={`/category/${categoryByKeyword.pvc}`}>PVC</Link>
-            <Link href={`/category/${categoryByKeyword.fittings}`}>
-              Fittings <span className="caret" aria-hidden="true" />
-            </Link>
-            <Link href={`/category/${categoryByKeyword.essentials}`}>Essentials</Link>
-            <Link href="/#why">Why SSE</Link>
-            <Link href="/#contact">Contact</Link>
-          </nav>
+          <button
+            type="button"
+            className="header-search-pill"
+            onClick={() => setSearchOpen(true)}
+            aria-label="Search pipes, collars, PVC"
+          >
+            <span className="ms" aria-hidden="true">
+              search
+            </span>
+            <span>Search pipes, collars, PVC…</span>
+          </button>
 
           <div className="header-actions">
             <button
               type="button"
               id="search-open"
-              className="icon-btn icon-btn--mint"
+              className="icon-btn icon-btn--mint header-search-icon"
               aria-label="Search"
               onClick={() => setSearchOpen(true)}
             >
@@ -501,9 +455,95 @@ export function SiteShell({ settings, categories, children }: SiteShellProps) {
             </Link>
           </div>
         </div>
+
+        {/* Desktop Mega-Menu Navigation Bar (mirrors johnsonpipes.in/shop) */}
+        <nav className="cat-nav-bar" aria-label="Main">
+          <div className="container cat-nav-inner">
+            <Link
+              href="/"
+              className={`cat-nav-link${pathname === '/' ? ' is-active' : ''}`}
+              aria-current={pathname === '/' ? 'page' : undefined}
+            >
+              Home
+            </Link>
+
+            <div
+              className={`mega-nav-item${catalogOpen ? ' is-open' : ''}`}
+              onMouseEnter={() => setCatalogOpen(true)}
+              onMouseLeave={() => setCatalogOpen(false)}
+            >
+              <Link
+                href="/categories"
+                className={`cat-nav-link cat-nav-pill${
+                  pathname === '/categories' || pathname.startsWith('/category/') || catalogOpen
+                    ? ' is-active'
+                    : ''
+                }`}
+                aria-expanded={catalogOpen}
+                onFocus={() => setCatalogOpen(true)}
+                onClick={() => setCatalogOpen(false)}
+              >
+                Catalog
+              </Link>
+
+              <div className="mega-menu" role="region" aria-label="Product Catalog">
+                <div className="mega-menu-grid">
+                  {categoryTree.map((cat) => {
+                    const subItems =
+                      cat.children.length > 0
+                        ? cat.children.map((sub) => ({
+                            id: `cat-${sub.id}`,
+                            name: sub.name,
+                            href: `/category/${sub.slug}`,
+                          }))
+                        : (cat.products ?? []).slice(0, 4).map((prod) => ({
+                            id: `prod-${prod.id}`,
+                            name: prod.name,
+                            href: `/product/${prod.slug}`,
+                          }))
+
+                    return (
+                      <div key={cat.id} className="mega-col">
+                        <Link
+                          href={`/category/${cat.slug}`}
+                          className="mega-col-title"
+                          onClick={() => setCatalogOpen(false)}
+                        >
+                          {cat.name}
+                        </Link>
+                        {subItems.length > 0 ? (
+                          <ul className="mega-col-list">
+                            {subItems.map((item) => (
+                              <li key={item.id}>
+                                <Link href={item.href} onClick={() => setCatalogOpen(false)}>
+                                  {item.name}
+                                </Link>
+                              </li>
+                            ))}
+                          </ul>
+                        ) : null}
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+            </div>
+
+            <Link href="/#why" className="cat-nav-link">
+              Why SSE
+            </Link>
+            <Link href="/#contact" className="cat-nav-link">
+              Contact
+            </Link>
+          </div>
+        </nav>
       </header>
 
-      <main id="main">{children}</main>
+      <main id="main">
+        <PriceVisibilityProvider showPriceTag={settings.showPriceTag}>
+          {children}
+        </PriceVisibilityProvider>
+      </main>
 
       <footer className="site-footer" id="contact">
         <div className="rainbow" aria-hidden="true" />

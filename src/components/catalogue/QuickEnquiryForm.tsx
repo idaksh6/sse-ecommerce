@@ -5,6 +5,7 @@ import React, { useState } from 'react'
 
 import { submitQuickEnquiryAction } from '@/app/(frontend)/product/[slug]/actions'
 import { EnquiryContactFields } from '@/components/enquiry/EnquiryContactFields'
+import { useShowPriceTag } from '@/components/ui/PriceVisibilityContext'
 import { MAX_CART_QTY } from '@/lib/cart'
 import { buildTelLink, buildWhatsAppLink } from '@/lib/contact-links'
 
@@ -33,8 +34,10 @@ export function QuickEnquiryForm({
   primaryWhatsapp,
 }: QuickEnquiryFormProps) {
   const router = useRouter()
-  const [selectedSize, setSelectedSize] = useState(sizes[0]?.size ?? '')
-  const [qty, setQty] = useState(1)
+  const showPriceTag = useShowPriceTag()
+  const [selectedQtys, setSelectedQtys] = useState<Record<string, number>>(() =>
+    sizes[0]?.size ? { [sizes[0].size]: 1 } : {},
+  )
   const [name, setName] = useState('')
   const [mobile, setMobile] = useState('')
   const [place, setPlace] = useState('')
@@ -46,17 +49,43 @@ export function QuickEnquiryForm({
 
   if (sizes.length === 0) return null
 
-  const activeSize = sizes.find((s) => s.size === selectedSize) ?? sizes[0]
+  const selectedItems = sizes
+    .filter((s) => selectedQtys[s.size] != null)
+    .map((s) => ({ size: s.size, qty: selectedQtys[s.size] }))
+  const firstSelected = selectedItems[0] ?? { size: sizes[0].size, qty: 1 }
   const waHref = buildWhatsAppLink({
     phone: primaryWhatsapp || primaryPhone,
     productName,
-    size: activeSize.size,
-    qty,
+    size:
+      selectedItems.length > 1
+        ? `${firstSelected.size} (+${selectedItems.length - 1} more)`
+        : firstSelected.size,
+    qty: firstSelected.qty,
   })
   const telHref = buildTelLink(primaryPhone)
 
+  const toggleSize = (size: string) => {
+    setSelectedQtys((prev) => {
+      if (prev[size] != null) {
+        const next = { ...prev }
+        delete next[size]
+        return next
+      }
+      return { ...prev, [size]: 1 }
+    })
+  }
+
+  const updateSizeQty = (size: string, nextQty: number) => {
+    const clamped = Math.max(1, Math.min(MAX_CART_QTY, Math.floor(nextQty) || 1))
+    setSelectedQtys((prev) => ({ ...prev, [size]: clamped }))
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
+    if (selectedItems.length === 0) {
+      setFormError('Please select at least one size.')
+      return
+    }
     setSubmitting(true)
     setFieldErrors({})
     setFormError(null)
@@ -64,8 +93,7 @@ export function QuickEnquiryForm({
     try {
       const res = await submitQuickEnquiryAction({
         productId,
-        size: activeSize.size,
-        qty,
+        items: selectedItems,
         name,
         mobile,
         place,
@@ -117,41 +145,50 @@ export function QuickEnquiryForm({
           </p>
         ) : null}
 
-        <div className="form-grid-2">
-          <div className="field-group">
-            <label className="field-label" htmlFor="quick-size">
-              Size *
-            </label>
-            <select
-              className="field-select"
-              id="quick-size"
-              onChange={(e) => setSelectedSize(e.target.value)}
-              value={activeSize.size}
-            >
-              {sizes.map((s) => (
-                <option key={s.size} value={s.size}>
-                  {s.size}
-                  {s.classOrThickness ? ` (${s.classOrThickness})` : ''}
-                  {callForRate || s.rate == null ? ' — Call for rate' : ` — ₹${s.rate} ${s.unit}`}
-                </option>
-              ))}
-            </select>
-          </div>
+        <div className="field-group">
+          <span className="field-label">Select Size(s) &amp; Quantity *</span>
+          <div className="jp-multi-sizes">
+            {sizes.map((s) => {
+              const checked = selectedQtys[s.size] != null
+              const rowQty = selectedQtys[s.size] ?? 1
+              return (
+                <div
+                  key={s.size}
+                  className={`jp-multi-size-row${checked ? ' is-selected' : ''}`}
+                >
+                  <label className="jp-multi-size-check">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => toggleSize(s.size)}
+                    />
+                    <span>
+                      <strong>{s.size}</strong>
+                      {s.classOrThickness ? ` (${s.classOrThickness})` : ''}
+                      <small>
+                        {!showPriceTag
+                          ? ' · Enquire for rate'
+                          : callForRate || s.rate == null
+                            ? ' · Call for rate'
+                            : ` · ₹${s.rate} ${s.unit}`}
+                      </small>
+                    </span>
+                  </label>
 
-          <div className="field-group">
-            <label className="field-label" htmlFor="quick-qty">
-              Quantity *
-            </label>
-            <input
-              className="field-input"
-              id="quick-qty"
-              max={MAX_CART_QTY}
-              min={1}
-              onChange={(e) => setQty(Math.max(1, Math.floor(Number(e.target.value) || 1)))}
-              step={1}
-              type="number"
-              value={qty}
-            />
+                  {checked ? (
+                    <input
+                      aria-label={`Quantity for ${s.size}`}
+                      className="field-input jp-multi-size-qty"
+                      max={MAX_CART_QTY}
+                      min={1}
+                      onChange={(e) => updateSizeQty(s.size, Number(e.target.value))}
+                      type="number"
+                      value={rowQty}
+                    />
+                  ) : null}
+                </div>
+              )
+            })}
           </div>
         </div>
 

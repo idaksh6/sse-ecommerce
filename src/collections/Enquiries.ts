@@ -17,6 +17,7 @@ export const Enquiries: CollectionConfig = {
   slug: 'enquiries',
   admin: {
     group: 'Enquiries',
+    hideAPIURL: true,
     description: 'Customer quote requests from Cart and Product pages.',
     useAsTitle: 'name',
     defaultColumns: ['referenceCode', 'createdAt', 'name', 'mobile', 'place', 'items', 'status', 'source'],

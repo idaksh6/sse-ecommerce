@@ -15,12 +15,22 @@ const validateHeroImage: UploadFieldSingleValidation = (value, { req }) =>
 const validatePromoImage: UploadFieldSingleValidation = (value, { req }) =>
   validateBannerMediaValue(value, PROMO_BANNER_RULES, req)
 
+const WHY_ICON_OPTIONS = [
+  { label: 'Delivery Truck (Same-day Dispatch)', value: 'local_shipping' },
+  { label: 'Verified Badge (Assured Quality)', value: 'verified' },
+  { label: 'Award Medal (Trusted Brands)', value: 'workspace_premium' },
+  { label: 'Support Agent (Dedicated Support)', value: 'support_agent' },
+  { label: 'Inventory (Ready Stock)', value: 'inventory_2' },
+  { label: 'Speed (Fast Turnaround)', value: 'speed' },
+]
+
 export const SiteContent: GlobalConfig = {
   slug: 'site-content',
   label: 'Site Content',
   admin: {
     group: 'Content',
-    description: 'Manage homepage hero slides (max 5) and promotional banners.',
+    description:
+      'Manage homepage hero slides (max 5), promo banners, Why SSE Hardware?, and Authorized Brands headings.',
   },
   access: {
     read: isAdmin,
@@ -45,8 +55,7 @@ export const SiteContent: GlobalConfig = {
       tabs: [
         {
           label: 'Hero Slides (Max 5)',
-          description:
-            'Configure up to 5 homepage hero slides. Leave empty to use the built-in default slides.',
+          description: 'Configure up to 5 homepage hero slides.',
           fields: [
             {
               name: 'heroSlides',
@@ -204,7 +213,7 @@ export const SiteContent: GlobalConfig = {
         {
           label: 'Promo Banners',
           description:
-            'Optional overrides for the mid-page Strip Promo and PVC Feature Banner. Blank fields use the built-in defaults.',
+            'Manage the mid-page Strip Promo, PVC Feature Banner, Yard Support CTA, and Visit Our Yards Banner.',
           fields: [
             {
               name: 'stripBanner',
@@ -308,6 +317,180 @@ export const SiteContent: GlobalConfig = {
                       type: 'text',
                       validate: validateBannerLink,
                       admin: { width: '60%' },
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              name: 'yardSupportCta',
+              type: 'group',
+              label: 'Yard Support CTA Banner',
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'chip',
+                      type: 'text',
+                      maxLength: 40,
+                      admin: { width: '35%' },
+                    },
+                    {
+                      name: 'heading',
+                      type: 'text',
+                      maxLength: 100,
+                      admin: { width: '65%' },
+                    },
+                  ],
+                },
+                {
+                  name: 'subtitle',
+                  type: 'text',
+                  maxLength: 180,
+                },
+              ],
+            },
+            {
+              name: 'visitYardsBanner',
+              type: 'group',
+              label: 'Visit Our Yards Banner',
+              fields: [
+                {
+                  name: 'image',
+                  type: 'upload',
+                  relationTo: 'media',
+                  validate: validateHeroImage,
+                  admin: {
+                    description:
+                      'Landscape banner: min 1200×500 px, recommended 1280×720 px, max 2 MB.',
+                  },
+                },
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'locationLabel',
+                      type: 'text',
+                      maxLength: 80,
+                      admin: {
+                        width: '40%',
+                        description: 'Defaults to yard names from Site Settings if blank',
+                      },
+                    },
+                    {
+                      name: 'heading',
+                      type: 'text',
+                      maxLength: 100,
+                      admin: { width: '60%' },
+                    },
+                  ],
+                },
+                {
+                  name: 'subtitle',
+                  type: 'textarea',
+                  maxLength: 220,
+                },
+              ],
+            },
+          ],
+        },
+        {
+          label: 'Why SSE & Brands',
+          description:
+            'Manage the Why SSE Hardware? section cards and Authorized Brands heading. Brand logos themselves are managed in Catalogue → Brands.',
+          fields: [
+            {
+              name: 'whySse',
+              type: 'group',
+              label: 'Why SSE Hardware?',
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'chip',
+                      type: 'text',
+                      maxLength: 50,
+                      admin: { width: '40%' },
+                    },
+                    {
+                      name: 'heading',
+                      type: 'text',
+                      maxLength: 80,
+                      admin: { width: '60%' },
+                    },
+                  ],
+                },
+                {
+                  name: 'subtitle',
+                  type: 'text',
+                  maxLength: 200,
+                },
+                {
+                  name: 'items',
+                  type: 'array',
+                  label: 'Feature Cards (max 4)',
+                  maxRows: 4,
+                  admin: {
+                    initCollapsed: true,
+                    components: {
+                      RowLabel: './components/admin/AdminRowLabels#WhyItemRowLabel',
+                    },
+                  },
+                  fields: [
+                    {
+                      type: 'row',
+                      fields: [
+                        {
+                          name: 'title',
+                          type: 'text',
+                          required: true,
+                          maxLength: 60,
+                          admin: { width: '55%' },
+                        },
+                        {
+                          name: 'icon',
+                          type: 'select',
+                          defaultValue: 'verified',
+                          options: WHY_ICON_OPTIONS,
+                          admin: { width: '45%' },
+                        },
+                      ],
+                    },
+                    {
+                      name: 'description',
+                      type: 'textarea',
+                      required: true,
+                      maxLength: 180,
+                    },
+                  ],
+                },
+              ],
+            },
+            {
+              name: 'authorizedBrands',
+              type: 'group',
+              label: 'Authorized Brands Section',
+              admin: {
+                description:
+                  'Brand cards and logos come from Catalogue → Brands (where "Show in Authorized Brands" is checked).',
+              },
+              fields: [
+                {
+                  type: 'row',
+                  fields: [
+                    {
+                      name: 'heading',
+                      type: 'text',
+                      maxLength: 80,
+                      admin: { width: '45%' },
+                    },
+                    {
+                      name: 'subtitle',
+                      type: 'text',
+                      maxLength: 120,
+                      admin: { width: '55%' },
                     },
                   ],
                 },

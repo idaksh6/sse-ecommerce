@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import React from 'react'
 
-import { ProductFilters } from '@/components/catalogue/ProductFilters'
+import { CategorySidebar } from '@/components/catalogue/CategorySidebar'
 import { ProductList } from '@/components/catalogue/ProductList'
 import { JsonLd } from '@/components/seo/JsonLd'
 import {
@@ -100,14 +100,34 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
       </section>
 
       <section className="section section--cream">
-        <div className="container">
-          <ProductFilters action={`/category/${category.slug}`} brands={brands} values={values} />
-          <ProductList
-            basePath={`/category/${category.slug}`}
-            queryParams={values}
-            result={products}
-            whatsappPhone={primaryYard?.whatsapp || primaryYard?.phone}
+        <div className="container cat-layout">
+          <CategorySidebar
+            action={`/category/${category.slug}`}
+            activeCategoryId={category.id}
+            activeParentId={parentId}
+            activeSlug={category.slug}
+            brands={brands}
+            categories={allCategories}
+            values={values}
           />
+
+          <div className="cat-main">
+            <div className="cat-main-head">
+              <div className="cat-main-title-wrap">
+                <h2 className="cat-main-title">{category.name}</h2>
+                <span className="cat-main-count">
+                  {products.totalDocs} {products.totalDocs === 1 ? 'product' : 'products'}
+                </span>
+              </div>
+            </div>
+
+            <ProductList
+              basePath={`/category/${category.slug}`}
+              queryParams={values}
+              result={products}
+              whatsappPhone={primaryYard?.whatsapp || primaryYard?.phone}
+            />
+          </div>
         </div>
       </section>
     </>

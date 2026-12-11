@@ -76,3 +76,13 @@ export function TrustBulletRowLabel() {
   const num = (rowNumber ?? 0) + 1
   return <span>{data?.label?.trim() || `Highlight ${num}`}</span>
 }
+
+export function WhyItemRowLabel() {
+  const { data, rowNumber } = useRowLabel<{ title?: string }>()
+  const num = (rowNumber ?? 0) + 1
+  return (
+    <span className="sse-row-label">
+      <strong>Card {num}:</strong> {data?.title?.trim() || 'Untitled'}
+    </span>
+  )
+}

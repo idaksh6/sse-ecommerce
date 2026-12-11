@@ -1,39 +1,44 @@
 import Link from 'next/link'
 import React from 'react'
 
-import type { PublicSiteSettings } from '@/lib/catalogue'
+import type {
+  PublicAuthorizedBrandsContent,
+  PublicSiteSettings,
+  PublicVisitYardsBanner,
+  PublicWhySse,
+  PublicYardSupportCta,
+} from '@/lib/catalogue'
 import { buildTelLink, buildWhatsAppLink } from '@/lib/contact-links'
 import type { Brand, Media } from '@/payload-types'
 
-const WHY_ITEMS = [
+const DEFAULT_WHY_ITEMS = [
   {
     title: 'Same-day Dispatch',
-    desc: 'Rapid transport across Mysore, Mandya and Hassan districts directly to your rig.',
+    description: 'Rapid transport across Mysore, Mandya and Hassan districts directly to your rig.',
     icon: 'local_shipping',
-    iconClass: 'ic--orange',
-    borderClass: 'bd--teal',
   },
   {
     title: 'Assured Quality',
-    desc: 'Factory mill-test certified pipes with strict wall thickness and tensile guarantees.',
+    description: 'Factory mill-test certified pipes with strict wall thickness and tensile guarantees.',
     icon: 'verified',
-    iconClass: 'ic--teal',
-    borderClass: 'bd--teal',
   },
   {
     title: 'Trusted Brands',
-    desc: 'Authorized direct stockist for top ISI-compliant pipe and pump systems.',
+    description: 'Authorized direct stockist for top ISI-compliant pipe and pump systems.',
     icon: 'workspace_premium',
-    iconClass: 'ic--olive',
-    borderClass: 'bd--olive',
   },
   {
     title: 'Dedicated Support',
-    desc: 'Practical depth sizing and technical estimation for drillers and property owners.',
+    description: 'Practical depth sizing and technical estimation for drillers and property owners.',
     icon: 'support_agent',
-    iconClass: 'ic--terra',
-    borderClass: 'bd--clay',
   },
+]
+
+const WHY_CARD_THEMES = [
+  { iconClass: 'ic--orange', borderClass: 'bd--teal' },
+  { iconClass: 'ic--teal', borderClass: 'bd--teal' },
+  { iconClass: 'ic--olive', borderClass: 'bd--olive' },
+  { iconClass: 'ic--terra', borderClass: 'bd--clay' },
 ] as const
 
 const FALLBACK_BRAND_LOGOS: Array<{ match: string; src: string }> = [
@@ -67,42 +72,61 @@ function resolveBrandLogo(brand: Brand): string | null {
   return FALLBACK_BRAND_LOGOS.find((entry) => haystack.includes(entry.match))?.src ?? null
 }
 
-export function WhySseSection() {
+export function WhySseSection({ content }: { content?: PublicWhySse | null }) {
+  const chip = content?.chip || 'Trade authority & reliability'
+  const heading = content?.heading || 'Why SSE Hardware?'
+  const subtitle =
+    content?.subtitle ||
+    'Direct supplier for drillers, agriculturists and civil infrastructure contracts.'
+  const items = content?.items && content.items.length > 0 ? content.items : DEFAULT_WHY_ITEMS
+
   return (
     <section className="section section--mint" id="why" aria-labelledby="why-title">
       <div className="container">
         <header className="section-head">
-          <span className="chip chip--pine">Trade authority &amp; reliability</span>
-          <h2 id="why-title">Why SSE Hardware?</h2>
-          <p>Direct supplier for drillers, agriculturists and civil infrastructure contracts.</p>
+          <span className="chip chip--pine">{chip}</span>
+          <h2 id="why-title">{heading}</h2>
+          <p>{subtitle}</p>
         </header>
         <div className="why-grid">
-          {WHY_ITEMS.map((item) => (
-            <article key={item.title} className={`why-card ${item.borderClass}`}>
-              <span className={`why-icon ${item.iconClass}`}>
-                <span className="ms" aria-hidden="true">
-                  {item.icon}
+          {items.map((item, idx) => {
+            const theme = WHY_CARD_THEMES[idx % WHY_CARD_THEMES.length]
+            return (
+              <article key={`${item.title}-${idx}`} className={`why-card ${theme.borderClass}`}>
+                <span className={`why-icon ${theme.iconClass}`}>
+                  <span className="ms" aria-hidden="true">
+                    {item.icon || 'verified'}
+                  </span>
                 </span>
-              </span>
-              <h3>{item.title}</h3>
-              <p>{item.desc}</p>
-            </article>
-          ))}
+                <h3>{item.title}</h3>
+                <p>{item.description}</p>
+              </article>
+            )
+          })}
         </div>
       </div>
     </section>
   )
 }
 
-export function AuthorizedBrandsSection({ brands }: { brands: Brand[] }) {
+export function AuthorizedBrandsSection({
+  brands,
+  content,
+}: {
+  brands: Brand[]
+  content?: PublicAuthorizedBrandsContent | null
+}) {
   if (brands.length === 0) return null
+
+  const heading = content?.heading || 'Authorized Brands'
+  const subtitle = content?.subtitle || '100% genuine · ISI certified partners'
 
   return (
     <section className="section section--gold" id="brands" aria-labelledby="brands-title">
       <div className="container">
         <header className="section-head">
-          <h2 id="brands-title">Authorized Brands</h2>
-          <p className="mono-sub">100% genuine · ISI certified partners</p>
+          <h2 id="brands-title">{heading}</h2>
+          <p className="mono-sub">{subtitle}</p>
         </header>
         <ul className="brand-grid">
           {brands.map((brand, idx) => {
@@ -138,7 +162,13 @@ export function AuthorizedBrandsSection({ brands }: { brands: Brand[] }) {
   )
 }
 
-export function YardSupportCta({ settings }: { settings: PublicSiteSettings }) {
+export function YardSupportCta({
+  settings,
+  content,
+}: {
+  settings: PublicSiteSettings
+  content?: PublicYardSupportCta | null
+}) {
   const primaryYard = settings.yards[0]
   const phone = primaryYard?.phone || '9449775846'
   const telHref = buildTelLink(phone) || 'tel:+919449775846'
@@ -148,6 +178,11 @@ export function YardSupportCta({ settings }: { settings: PublicSiteSettings }) {
       customText: 'Hello SSE Hardware, I need ton quantity / custom cutting',
     }) ||
     'https://wa.me/919449775846?text=Hello%20SSE%20Hardware%2C%20I%20need%20ton%20quantity%20%2F%20custom%20cutting'
+
+  const chip = content?.chip || 'Yard support'
+  const heading = content?.heading || 'Need Ton Quantity or Custom Cutting?'
+  const subtitle =
+    content?.subtitle || 'Talk to our yard supervisor for ton rates & same-day loading'
 
   return (
     <div className="cta-wrap">
@@ -160,9 +195,9 @@ export function YardSupportCta({ settings }: { settings: PublicSiteSettings }) {
               </span>
             </span>
             <div className="cta-copy">
-              <span className="chip chip--terra">Yard support</span>
-              <h2 id="cta-title">Need Ton Quantity or Custom Cutting?</h2>
-              <p>Talk to our yard supervisor for ton rates &amp; same-day loading</p>
+              <span className="chip chip--terra">{chip}</span>
+              <h2 id="cta-title">{heading}</h2>
+              <p>{subtitle}</p>
             </div>
           </div>
           <div className="btn-row cta-actions">
@@ -185,7 +220,13 @@ export function YardSupportCta({ settings }: { settings: PublicSiteSettings }) {
   )
 }
 
-export function VisitYardsBanner({ settings }: { settings: PublicSiteSettings }) {
+export function VisitYardsBanner({
+  settings,
+  content,
+}: {
+  settings: PublicSiteSettings
+  content?: PublicVisitYardsBanner | null
+}) {
   const primaryYard = settings.yards[0]
   const phone = primaryYard?.phone || '9449775846'
   const telHref = buildTelLink(phone) || 'tel:+919449775846'
@@ -197,19 +238,28 @@ export function VisitYardsBanner({ settings }: { settings: PublicSiteSettings })
     'https://wa.me/919449775846?text=Hello%20SSE%20Hardware%2C%20I%20would%20like%20to%20visit%20the%20yard'
 
   const yardLocationsLabel =
-    settings.yards.length > 0
+    content?.locationLabel ||
+    (settings.yards.length > 0
       ? settings.yards.map((y) => y.name).join(' · ')
-      : 'K.R. Nagar · Mysore'
+      : 'K.R. Nagar · Mysore')
+
+  const imageSrc = content?.imageUrl || '/images/yard.jpg'
+  const imageAlt =
+    content?.imageAlt || 'SSE Hardware yard with stacked casing pipes ready for dispatch'
+  const heading = content?.heading || 'Visit Our Yards – Stock Ready to Dispatch'
+  const subtitle =
+    content?.subtitle ||
+    'MS & GI casing, collars and PVC under one roof. Talk to the yard for ton rates and same-day loading.'
 
   return (
     <section className="yard" aria-labelledby="yard-title">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         className="yard-img"
-        src="/images/yard.jpg"
+        src={imageSrc}
         width={1280}
         height={720}
-        alt="SSE Hardware yard with stacked casing pipes ready for dispatch"
+        alt={imageAlt}
         loading="lazy"
       />
       <div className="container yard-inner">
@@ -220,11 +270,8 @@ export function VisitYardsBanner({ settings }: { settings: PublicSiteSettings })
             </span>
             {yardLocationsLabel}
           </span>
-          <h2 id="yard-title">Visit Our Yards – Stock Ready to Dispatch</h2>
-          <p>
-            MS &amp; GI casing, collars and PVC under one roof. Talk to the yard for ton rates and
-            same-day loading.
-          </p>
+          <h2 id="yard-title">{heading}</h2>
+          <p>{subtitle}</p>
           <div className="btn-row">
             <a className="btn btn-orange" href={waHref} target="_blank" rel="noopener noreferrer">
               <span className="ms" aria-hidden="true">

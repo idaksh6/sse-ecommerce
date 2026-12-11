@@ -11,6 +11,7 @@
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "generate:types": "cross-env NODE_OPTIONS=--no-deprecation payload generate:types",
     "import": "cross-env NODE_OPTIONS=--no-deprecation tsx --env-file=.env.local scripts/import-products.ts",
+    "seed:content": "cross-env NODE_OPTIONS=--no-deprecation tsx --env-file=.env.local scripts/seed-site-content.ts",
     "lint": "cross-env NODE_OPTIONS=--no-deprecation eslint .",
     "payload": "cross-env NODE_OPTIONS=--no-deprecation payload",
     "start": "cross-env NODE_OPTIONS=--no-deprecation next start",

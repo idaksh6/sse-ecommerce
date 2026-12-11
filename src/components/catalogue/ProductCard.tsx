@@ -4,8 +4,8 @@ import Link from 'next/link'
 import React from 'react'
 
 import { useOptionalCart } from '@/components/cart/CartProvider'
+import { useShowPriceTag } from '@/components/ui/PriceVisibilityContext'
 import { useOptionalToast } from '@/components/ui/ToastProvider'
-import { buildWhatsAppLink } from '@/lib/contact-links'
 import type { Brand, Media, Product } from '@/payload-types'
 
 export type ProductCardVariant = 'accent' | 'clay' | 'olive'
@@ -31,10 +31,10 @@ export function ProductCard({
   product,
   variant = 'accent',
   accentColor = 'teal',
-  whatsappPhone,
 }: ProductCardProps) {
   const cart = useOptionalCart()
   const toast = useOptionalToast()
+  const showPriceTag = useShowPriceTag()
 
   const firstImage =
     Array.isArray(product.images) &&
@@ -46,8 +46,9 @@ export function ProductCard({
   const imgSrc = firstImage?.sizes?.card?.url || firstImage?.url || '/images/cat-essentials.jpg'
   const imgAlt = firstImage?.alt || product.name
 
-  const firstSize = Array.isArray(product.sizes) ? product.sizes[0] : undefined
-  const sizeCount = Array.isArray(product.sizes) ? product.sizes.length : 0
+  const sizes = Array.isArray(product.sizes) ? product.sizes : []
+  const firstSize = sizes[0]
+  const sizeCount = sizes.length
 
   const brandName =
     typeof product.brand === 'object' && product.brand !== null
@@ -59,17 +60,13 @@ export function ProductCard({
     (Array.isArray(product.tags) && product.tags[0] ? product.tags[0].toUpperCase() : null) ||
     (product.inStock === false ? 'Out of stock' : 'In stock')
 
-  const isCallForRate = Boolean(product.callForRate) || firstSize?.rate == null
-  const rateDisplay = isCallForRate ? 'Call for rate' : formatInr(Number(firstSize!.rate))
+  const isCallForRate = !showPriceTag || Boolean(product.callForRate) || firstSize?.rate == null
+  const rateDisplay = !showPriceTag
+    ? 'Enquire for rate'
+    : isCallForRate
+      ? 'Call for rate'
+      : formatInr(Number(firstSize!.rate))
   const unitDisplay = isCallForRate ? '' : formatUnitShort(firstSize?.unit)
-
-  const waHref =
-    buildWhatsAppLink({
-      phone: whatsappPhone || '9449775846',
-      productName: product.name,
-      size: firstSize?.size,
-    }) ||
-    `https://wa.me/919449775846?text=${encodeURIComponent(`Hello SSE Hardware, I would like to enquire about ${product.name}`)}`
 
   const cardClass =
     variant === 'clay'
@@ -115,7 +112,7 @@ export function ProductCard({
           <img src={imgSrc} width={800} height={600} alt={imgAlt} loading="lazy" />
         </Link>
         <span className={tagClass}>{badgeText}</span>
-        {variant === 'clay' ? <span className="price-pill">{rateDisplay}</span> : null}
+        {variant === 'clay' && showPriceTag ? <span className="price-pill">{rateDisplay}</span> : null}
       </div>
 
       <div className="prod-body">
@@ -152,9 +149,9 @@ export function ProductCard({
                 View Details
               </Link>
             )}
-            <a className={enqClass} href={waHref} target="_blank" rel="noopener noreferrer">
-              Enquiry
-            </a>
+            <Link href={`/inquiry?product=${product.slug}`} className={enqClass}>
+              Enquire Now
+            </Link>
           </div>
         ) : (
           <div className="prod-foot">
@@ -176,9 +173,9 @@ export function ProductCard({
                   </span>
                 </button>
               ) : null}
-              <a className={enqClass} href={waHref} target="_blank" rel="noopener noreferrer">
-                Enquiry
-              </a>
+              <Link href={`/inquiry?product=${product.slug}`} className={enqClass}>
+                Enquire Now
+              </Link>
             </div>
           </div>
         )}

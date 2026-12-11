@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import React, { useState } from 'react'
 
+import { useShowPriceTag } from '@/components/ui/PriceVisibilityContext'
 import { useOptionalToast } from '@/components/ui/ToastProvider'
 import { MAX_CART_QTY } from '@/lib/cart'
 import { useCart } from './CartProvider'
@@ -31,6 +32,7 @@ export function AddToCartForm({
 }: AddToCartFormProps) {
   const { addItem } = useCart()
   const toast = useOptionalToast()
+  const showPriceTag = useShowPriceTag()
   const [selectedSize, setSelectedSize] = useState(sizes[0]?.size ?? '')
   const [qtyInput, setQtyInput] = useState('1')
   const [error, setError] = useState<string | null>(null)
@@ -66,7 +68,7 @@ export function AddToCartForm({
 
   return (
     <form className="form-stack" onSubmit={handleSubmit}>
-      <div className="form-grid-2">
+      <div className="jp-add-cart-row">
         <div className="field-group">
           <label htmlFor="add-size">Size</label>
           <select
@@ -82,7 +84,11 @@ export function AddToCartForm({
               <option key={s.size} value={s.size}>
                 {s.size}
                 {s.classOrThickness ? ` (${s.classOrThickness})` : ''}
-                {callForRate || s.rate == null ? ' — Call for rate' : ` — ₹${s.rate} ${s.unit}`}
+                {!showPriceTag
+                  ? ' — Enquire for rate'
+                  : callForRate || s.rate == null
+                    ? ' — Call for rate'
+                    : ` — ₹${s.rate} ${s.unit}`}
               </option>
             ))}
           </select>
@@ -105,14 +111,12 @@ export function AddToCartForm({
             value={qtyInput}
           />
         </div>
-      </div>
 
-      <div className="btn-row">
-        <button className="btn btn-orange btn-sm" type="submit">
+        <button className="btn btn-orange" type="submit" style={{ minHeight: 42, whiteSpace: 'nowrap' }}>
           <span className="ms" aria-hidden="true">
             shopping_cart
           </span>
-          Add to Enquiry Cart
+          Add to Cart
         </button>
       </div>
 
