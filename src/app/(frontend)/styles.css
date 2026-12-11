@@ -1985,10 +1985,12 @@ body.no-scroll {
 
 .toast {
   position: fixed;
-  left: 50%;
-  bottom: 20px;
+  top: 96px;
+  right: 20px;
+  left: auto;
+  bottom: auto;
   z-index: 200;
-  transform: translate(-50%, 20px);
+  transform: translateY(-16px);
   opacity: 0;
   pointer-events: none;
   display: flex;
@@ -2007,7 +2009,7 @@ body.no-scroll {
 
 .toast.show {
   opacity: 1;
-  transform: translate(-50%, 0);
+  transform: translateY(0);
   pointer-events: auto;
 }
 
