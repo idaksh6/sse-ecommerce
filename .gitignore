@@ -40,7 +40,6 @@ next-env.d.ts
 
 .env
 
-/media
 
 # Playwright
 node_modules/
@@ -52,7 +51,6 @@ node_modules/
 # SSE: env files and uploads
 .env
 .env*.local
-/media/
 /import/images/*
 !/import/images/.gitkeep
 /.claude/
