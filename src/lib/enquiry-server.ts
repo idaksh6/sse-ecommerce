@@ -19,6 +19,7 @@ export type EnquirySubmitResult =
 
 export type SubmitEnquiryOptions = {
   ip?: string | null
+  customerId?: number | null
 }
 
 /** Validates enquiry input, checks honeypot & Postgres rate limits, re-verifies products, and saves. */
@@ -129,6 +130,7 @@ export async function submitEnquiry(
       note: data.note || undefined,
       source: data.source,
       status: 'new',
+      customer: options?.customerId ?? undefined,
       items: verifiedItems,
     },
     overrideAccess: true,

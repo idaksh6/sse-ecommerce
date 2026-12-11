@@ -26,8 +26,18 @@ export const Enquiries: CollectionConfig = {
   defaultSort: '-createdAt',
   access: {
     // Public cannot read, list, edit, delete, or POST directly to /api/enquiries.
-    // Customer enquiries are created server-side after validation & spam checks.
-    read: isAdmin,
+    // Signed-in customers can read their own enquiries; admins can do everything.
+    read: ({ req: { user } }) => {
+      if (user?.collection === 'users') return true
+      if (user?.collection === 'customers') {
+        return {
+          customer: {
+            equals: user.id,
+          },
+        }
+      }
+      return false
+    },
     create: isAdmin,
     update: isAdmin,
     delete: isAdmin,
@@ -223,6 +233,20 @@ export const Enquiries: CollectionConfig = {
       admin: {
         position: 'sidebar',
         description: 'Follow-up notes, quoted rates, or delivery details.',
+      },
+    },
+    {
+      name: 'customer',
+      type: 'relationship',
+      relationTo: 'customers',
+      hasMany: false,
+      index: true,
+      access: {
+        update: () => false,
+      },
+      admin: {
+        position: 'sidebar',
+        description: 'Optional registered customer account (blank for guest enquiries).',
       },
     },
   ],

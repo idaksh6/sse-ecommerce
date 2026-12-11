@@ -11,6 +11,7 @@ import * as migration_20261207_100847_enquiry_rate_limits from './20261207_10084
 import * as migration_20261209_053034_site_content_banners from './20261209_053034_site_content_banners';
 import * as migration_20261210_041725_site_content_sections from './20261210_041725_site_content_sections';
 import * as migration_20261210_054141_site_settings_show_price_tag from './20261210_054141_site_settings_show_price_tag';
+import * as migration_20261211_092815_add_customers from './20261211_092815_add_customers';
 
 export const migrations = [
   {
@@ -76,6 +77,11 @@ export const migrations = [
   {
     up: migration_20261210_054141_site_settings_show_price_tag.up,
     down: migration_20261210_054141_site_settings_show_price_tag.down,
-    name: '20261210_054141_site_settings_show_price_tag'
+    name: '20261210_054141_site_settings_show_price_tag',
+  },
+  {
+    up: migration_20261211_092815_add_customers.up,
+    down: migration_20261211_092815_add_customers.down,
+    name: '20261211_092815_add_customers'
   },
 ];

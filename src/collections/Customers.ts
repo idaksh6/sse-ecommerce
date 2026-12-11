@@ -1,0 +1,57 @@
+import type { CollectionConfig } from 'payload'
+
+import { isAdmin, isAdminOrSelf } from '../access'
+import { isValidIndianMobile, normalizeIndianMobile } from '../lib/mobile'
+
+export const Customers: CollectionConfig = {
+  slug: 'customers',
+  admin: {
+    group: 'Enquiries',
+    hideAPIURL: true,
+    description: 'Optional customer accounts for tracking enquiries.',
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'email', 'mobile', 'place', 'createdAt'],
+    listSearchableFields: ['name', 'email', 'mobile', 'place'],
+  },
+  auth: true,
+  access: {
+    create: () => true,
+    read: isAdminOrSelf,
+    update: isAdminOrSelf,
+    delete: isAdmin,
+  },
+  hooks: {
+    beforeValidate: [
+      ({ data }) => {
+        if (!data) return data
+        if (typeof data.mobile === 'string') {
+          data.mobile = normalizeIndianMobile(data.mobile)
+        }
+        return data
+      },
+    ],
+  },
+  fields: [
+    {
+      name: 'name',
+      type: 'text',
+      required: true,
+    },
+    {
+      name: 'mobile',
+      type: 'text',
+      required: true,
+      index: true,
+      validate: (value: string | null | undefined) => {
+        if (!value || typeof value !== 'string') return 'Mobile number is required.'
+        return isValidIndianMobile(value)
+          ? true
+          : 'Enter a valid 10-digit Indian mobile number starting with 6–9.'
+      },
+    },
+    {
+      name: 'place',
+      type: 'text',
+    },
+  ],
+}

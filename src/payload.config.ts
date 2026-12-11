@@ -7,6 +7,7 @@ import { fileURLToPath } from 'url'
 import sharp from 'sharp'
 
 import { Users } from './collections/Users'
+import { Customers } from './collections/Customers'
 import { Media } from './collections/Media'
 import { Categories } from './collections/Categories'
 import { Brands } from './collections/Brands'
@@ -43,7 +44,7 @@ export default buildConfig({
       },
     },
   },
-  collections: [Enquiries, Products, Categories, Brands, Media, Users, EnquiryRateLimits],
+  collections: [Enquiries, Customers, Products, Categories, Brands, Media, Users, EnquiryRateLimits],
   globals: [SiteContent, SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',
