@@ -798,7 +798,7 @@ address {
   transform: translateY(-50%);
   border-radius: 999px;
   background: var(--teal);
-  animation: heroDotFill 5.5s linear forwards;
+  animation: heroDotFill 5s linear forwards;
 }
 
 @keyframes heroDotFill {
