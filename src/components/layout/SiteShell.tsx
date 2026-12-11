@@ -444,9 +444,9 @@ export function SiteShell({ settings, categories, children }: SiteShellProps) {
               </span>
             </Link>
             <Link
-              href="/admin"
+              href="/account"
               className="icon-btn icon-btn--lime account-btn"
-              aria-label="Staff Admin"
+              aria-label="Customer Account"
               id="account-link"
             >
               <span className="ms" aria-hidden="true">
