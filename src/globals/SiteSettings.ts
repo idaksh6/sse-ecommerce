@@ -62,16 +62,6 @@ export const SiteSettings: GlobalConfig = {
       ],
     },
     {
-      name: 'showPriceTag',
-      type: 'checkbox',
-      label: 'Show Price Tags on Storefront',
-      defaultValue: true,
-      admin: {
-        description:
-          'When enabled (default), product rates and price tags are shown across cards, product pages, and enquiry forms. Uncheck to hide all prices and show "Enquire for rate" instead.',
-      },
-    },
-    {
       name: 'yards',
       type: 'array',
       labels: {

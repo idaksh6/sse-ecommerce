@@ -49,6 +49,7 @@ export function LoginView({ initPageResult, params, searchParams }: AdminViewSer
           serverProps,
         })}
       </div>
+      <h1 className="sse-login__title">Sign in to the SSE admin</h1>
       {RenderServerComponent({
         Component: beforeLogin,
         importMap: payload.importMap,

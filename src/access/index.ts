@@ -3,6 +3,10 @@ import type { Access } from 'payload'
 /** Any signed-in CMS staff user (`users` collection). */
 export const isAdmin: Access = ({ req: { user } }) => user?.collection === 'users'
 
+/** Staff user with `admin` role (existing users without a role default to admin). */
+export const isSuperAdmin: Access = ({ req: { user } }) =>
+  user?.collection === 'users' && (!('role' in user) || !user.role || user.role === 'admin')
+
 /** Signed-in Admin sees all documents; public sees published documents only. */
 export const isAdminOrPublished: Access = ({ req: { user } }) => {
   if (user?.collection === 'users') return true

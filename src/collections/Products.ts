@@ -125,90 +125,21 @@ export const Products: CollectionConfig = {
               ],
             },
             {
-              type: 'row',
-              fields: [
-                {
-                  name: 'inStock',
-                  type: 'checkbox',
-                  defaultValue: true,
-                  label: 'In stock',
-                  admin: {
-                    width: '50%',
-                    components: {
-                      Cell: './components/admin/ProductStockCell#ProductStockCell',
-                    },
-                  },
-                },
-                {
-                  name: 'featured',
-                  type: 'checkbox',
-                  defaultValue: false,
-                  label: 'Featured on homepage',
-                  admin: {
-                    width: '50%',
-                    components: {
-                      Cell: './components/admin/ProductFeaturedCell#ProductFeaturedCell',
-                    },
-                  },
-                },
-              ],
+              name: 'shortSpec',
+              type: 'text',
+              admin: {
+                description: 'Short one-line specification shown on product cards.',
+              },
             },
             {
-              type: 'row',
-              fields: [
-                {
-                  name: 'category',
-                  type: 'relationship',
-                  relationTo: 'categories',
-                  required: true,
-                  hasMany: false,
-                  admin: { width: '50%' },
-                },
-                {
-                  name: 'brand',
-                  type: 'relationship',
-                  relationTo: 'brands',
-                  hasMany: false,
-                  admin: { width: '50%' },
-                },
-              ],
+              name: 'images',
+              type: 'upload',
+              relationTo: 'media',
+              hasMany: true,
             },
             {
-              type: 'row',
-              fields: [
-                {
-                  name: 'shortSpec',
-                  type: 'text',
-                  admin: {
-                    width: '65%',
-                    description: 'Short one-line specification shown on product cards.',
-                  },
-                },
-                {
-                  name: 'tags',
-                  type: 'select',
-                  hasMany: true,
-                  options: TAG_OPTIONS,
-                  admin: { width: '35%' },
-                },
-              ],
-            },
-            {
-              type: 'row',
-              fields: [
-                {
-                  name: 'images',
-                  type: 'upload',
-                  relationTo: 'media',
-                  hasMany: true,
-                  admin: { width: '45%' },
-                },
-                {
-                  name: 'description',
-                  type: 'richText',
-                  admin: { width: '55%' },
-                },
-              ],
+              name: 'description',
+              type: 'richText',
             },
           ],
         },
@@ -285,6 +216,74 @@ export const Products: CollectionConfig = {
               ],
             },
           ],
+        },
+      ],
+    },
+    // Unnamed groups only arrange the edit page: field names and database columns stay the same
+    {
+      type: 'group',
+      label: 'Status & Visibility',
+      admin: { position: 'sidebar' },
+      fields: [
+        {
+          name: 'documentStatus',
+          type: 'ui',
+          admin: {
+            disableListColumn: true,
+            components: {
+              Field: './components/admin/DocumentStatusField#DocumentStatusField',
+            },
+          },
+        },
+        {
+          name: 'inStock',
+          type: 'checkbox',
+          defaultValue: true,
+          label: 'In stock',
+          admin: {
+            description: 'Available for customer enquiries',
+            components: {
+              Cell: './components/admin/ProductStockCell#ProductStockCell',
+            },
+          },
+        },
+        {
+          name: 'featured',
+          type: 'checkbox',
+          defaultValue: false,
+          label: 'Featured on homepage',
+          admin: {
+            description: 'Highlight on the front page',
+            components: {
+              Cell: './components/admin/ProductFeaturedCell#ProductFeaturedCell',
+            },
+          },
+        },
+      ],
+    },
+    {
+      type: 'group',
+      label: 'Organization',
+      admin: { position: 'sidebar' },
+      fields: [
+        {
+          name: 'category',
+          type: 'relationship',
+          relationTo: 'categories',
+          required: true,
+          hasMany: false,
+        },
+        {
+          name: 'brand',
+          type: 'relationship',
+          relationTo: 'brands',
+          hasMany: false,
+        },
+        {
+          name: 'tags',
+          type: 'select',
+          hasMany: true,
+          options: TAG_OPTIONS,
         },
       ],
     },

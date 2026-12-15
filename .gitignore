@@ -54,3 +54,6 @@ node_modules/
 /import/images/*
 !/import/images/.gitkeep
 /.claude/
+
+.vercel
+.env*

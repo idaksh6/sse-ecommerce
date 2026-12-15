@@ -12,6 +12,8 @@ import * as migration_20261209_053034_site_content_banners from './20261209_0530
 import * as migration_20261210_041725_site_content_sections from './20261210_041725_site_content_sections';
 import * as migration_20261210_054141_site_settings_show_price_tag from './20261210_054141_site_settings_show_price_tag';
 import * as migration_20261211_092815_add_customers from './20261211_092815_add_customers';
+import * as migration_20261215_062342_add_activity_logs from './20261215_062342_add_activity_logs';
+import * as migration_20261215_073457_add_user_roles from './20261215_073457_add_user_roles';
 
 export const migrations = [
   {
@@ -82,6 +84,16 @@ export const migrations = [
   {
     up: migration_20261211_092815_add_customers.up,
     down: migration_20261211_092815_add_customers.down,
-    name: '20261211_092815_add_customers'
+    name: '20261211_092815_add_customers',
+  },
+  {
+    up: migration_20261215_062342_add_activity_logs.up,
+    down: migration_20261215_062342_add_activity_logs.down,
+    name: '20261215_062342_add_activity_logs',
+  },
+  {
+    up: migration_20261215_073457_add_user_roles.up,
+    down: migration_20261215_073457_add_user_roles.down,
+    name: '20261215_073457_add_user_roles'
   },
 ];

@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { isAdmin, isAdminOrSelf } from '../access'
+import { createActivityHooks } from '../lib/activity-log'
 import { isValidIndianMobile, normalizeIndianMobile } from '../lib/mobile'
 
 export const Customers: CollectionConfig = {
@@ -21,6 +22,7 @@ export const Customers: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
+    ...createActivityHooks('Customer'),
     beforeValidate: [
       ({ data }) => {
         if (!data) return data

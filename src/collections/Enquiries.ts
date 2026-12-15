@@ -2,6 +2,7 @@ import { randomBytes } from 'crypto'
 import type { CollectionConfig } from 'payload'
 
 import { isAdmin } from '../access'
+import { createActivityHooks } from '../lib/activity-log'
 import { isValidIndianMobile, normalizeIndianMobile } from '../lib/mobile'
 
 function generateReferenceCode(): string {
@@ -43,6 +44,7 @@ export const Enquiries: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
+    ...createActivityHooks('Enquiry'),
     beforeValidate: [
       ({ data, operation }) => {
         if (!data) return data
@@ -189,65 +191,74 @@ export const Enquiries: CollectionConfig = {
         },
       },
     },
+    // Unnamed groups only arrange the edit page: field names and database columns stay the same
     {
-      name: 'source',
-      type: 'select',
-      required: true,
-      defaultValue: 'cart',
-      access: {
-        update: () => false,
-      },
-      options: [
-        { label: 'Cart', value: 'cart' },
-        { label: 'Quick Form', value: 'quick_form' },
-        { label: 'Product Page', value: 'product_page' },
-      ],
-      admin: {
-        position: 'sidebar',
-      },
-    },
-    {
-      name: 'status',
-      type: 'select',
-      required: true,
-      defaultValue: 'new',
-      index: true,
-      options: [
-        { label: 'New', value: 'new' },
-        { label: 'Called', value: 'called' },
-        { label: 'Quoted', value: 'quoted' },
-        { label: 'Won', value: 'won' },
-        { label: 'Lost', value: 'lost' },
-      ],
-      admin: {
-        position: 'sidebar',
-        components: {
-          Cell: './components/admin/EnquiryStatusCell#EnquiryStatusCell',
+      type: 'group',
+      label: 'Follow-up',
+      admin: { position: 'sidebar' },
+      fields: [
+        {
+          name: 'status',
+          type: 'select',
+          required: true,
+          defaultValue: 'new',
+          index: true,
+          options: [
+            { label: 'New', value: 'new' },
+            { label: 'Called', value: 'called' },
+            { label: 'Quoted', value: 'quoted' },
+            { label: 'Won', value: 'won' },
+            { label: 'Lost', value: 'lost' },
+          ],
+          admin: {
+            components: {
+              Cell: './components/admin/EnquiryStatusCell#EnquiryStatusCell',
+            },
+          },
         },
-      },
+        {
+          name: 'staffNotes',
+          type: 'textarea',
+          label: 'Internal Notes',
+          admin: {
+            description: 'Follow-up notes, quoted rates, or delivery details.',
+          },
+        },
+      ],
     },
     {
-      name: 'staffNotes',
-      type: 'textarea',
-      label: 'Internal Notes',
-      admin: {
-        position: 'sidebar',
-        description: 'Follow-up notes, quoted rates, or delivery details.',
-      },
-    },
-    {
-      name: 'customer',
-      type: 'relationship',
-      relationTo: 'customers',
-      hasMany: false,
-      index: true,
-      access: {
-        update: () => false,
-      },
-      admin: {
-        position: 'sidebar',
-        description: 'Optional registered customer account (blank for guest enquiries).',
-      },
+      type: 'group',
+      label: 'Where it came from',
+      admin: { position: 'sidebar' },
+      fields: [
+        {
+          name: 'source',
+          type: 'select',
+          required: true,
+          defaultValue: 'cart',
+          access: {
+            update: () => false,
+          },
+          options: [
+            { label: 'Cart', value: 'cart' },
+            { label: 'Quick Form', value: 'quick_form' },
+            { label: 'Product Page', value: 'product_page' },
+          ],
+        },
+        {
+          name: 'customer',
+          type: 'relationship',
+          relationTo: 'customers',
+          hasMany: false,
+          index: true,
+          access: {
+            update: () => false,
+          },
+          admin: {
+            description: 'Optional registered customer account (blank for guest enquiries).',
+          },
+        },
+      ],
     },
   ],
 }

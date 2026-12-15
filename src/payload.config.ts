@@ -8,6 +8,7 @@ import sharp from 'sharp'
 
 import { Users } from './collections/Users'
 import { Customers } from './collections/Customers'
+import { ActivityLogs } from './collections/ActivityLogs'
 import { Media } from './collections/Media'
 import { Categories } from './collections/Categories'
 import { Brands } from './collections/Brands'
@@ -22,6 +23,7 @@ const dirname = path.dirname(filename)
 
 export default buildConfig({
   admin: {
+    theme: 'light',
     user: Users.slug,
     meta: {
       titleSuffix: ' — SSE Hardware',
@@ -44,7 +46,7 @@ export default buildConfig({
       },
     },
   },
-  collections: [Enquiries, Customers, Products, Categories, Brands, Media, Users, EnquiryRateLimits],
+  collections: [Enquiries, Customers, Products, Categories, Brands, Media, Users, ActivityLogs, EnquiryRateLimits],
   globals: [SiteContent, SiteSettings],
   editor: lexicalEditor(),
   secret: process.env.PAYLOAD_SECRET || '',

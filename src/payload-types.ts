@@ -75,6 +75,7 @@ export interface Config {
     brands: Brand;
     media: Media;
     users: User;
+    'activity-logs': ActivityLog;
     'enquiry-rate-limits': EnquiryRateLimit;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -90,6 +91,7 @@ export interface Config {
     brands: BrandsSelect<false> | BrandsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    'activity-logs': ActivityLogsSelect<false> | ActivityLogsSelect<true>;
     'enquiry-rate-limits': EnquiryRateLimitsSelect<false> | EnquiryRateLimitsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -179,12 +181,12 @@ export interface Enquiry {
     rate?: number | null;
     id?: string | null;
   }[];
-  source: 'cart' | 'quick_form' | 'product_page';
   status: 'new' | 'called' | 'quoted' | 'won' | 'lost';
   /**
    * Follow-up notes, quoted rates, or delivery details.
    */
   staffNotes?: string | null;
+  source: 'cart' | 'quick_form' | 'product_page';
   /**
    * Optional registered customer account (blank for guest enquiries).
    */
@@ -205,15 +207,10 @@ export interface Product {
    * Auto-generated from name if left blank.
    */
   slug: string;
-  inStock?: boolean | null;
-  featured?: boolean | null;
-  category: number | Category;
-  brand?: (number | null) | Brand;
   /**
    * Short one-line specification shown on product cards.
    */
   shortSpec?: string | null;
-  tags?: ('borewell' | 'collar' | 'pvc' | 'gi' | 'ms' | 'plumbing' | 'fittings')[] | null;
   images?: (number | Media)[] | null;
   description?: {
     root: {
@@ -250,34 +247,20 @@ export interface Product {
     unit: 'per piece' | 'per metre' | 'per kg' | 'per length';
     id?: string | null;
   }[];
+  /**
+   * Available for customer enquiries
+   */
+  inStock?: boolean | null;
+  /**
+   * Highlight on the front page
+   */
+  featured?: boolean | null;
+  category: number | Category;
+  brand?: (number | null) | Brand;
+  tags?: ('borewell' | 'collar' | 'pvc' | 'gi' | 'ms' | 'plumbing' | 'fittings')[] | null;
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
-}
-/**
- * Organize products into categories and optional subcategories.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "categories".
- */
-export interface Category {
-  id: number;
-  name: string;
-  /**
-   * Auto-generated from name if left blank.
-   */
-  slug: string;
-  /**
-   * Optional top-level parent category (one level of nesting only).
-   */
-  parent?: (number | null) | Category;
-  image?: (number | null) | Media;
-  /**
-   * Lower numbers appear first.
-   */
-  sortOrder?: number | null;
-  updatedAt: string;
-  createdAt: string;
 }
 /**
  * Product photos, brand logos, and homepage banner images.
@@ -328,6 +311,31 @@ export interface Media {
       filename?: string | null;
     };
   };
+}
+/**
+ * Organize products into categories and optional subcategories.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: number;
+  name: string;
+  /**
+   * Auto-generated from name if left blank.
+   */
+  slug: string;
+  /**
+   * Optional top-level parent category (one level of nesting only).
+   */
+  parent?: (number | null) | Category;
+  image?: (number | null) | Media;
+  /**
+   * Lower numbers appear first.
+   */
+  sortOrder?: number | null;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * Partner brands and Authorized Brands marquee logos.
@@ -387,6 +395,7 @@ export interface Customer {
 export interface User {
   id: number;
   name?: string | null;
+  role: 'admin' | 'manager' | 'staff';
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -406,6 +415,22 @@ export interface User {
     | null;
   password?: string | null;
   collection: 'users';
+}
+/**
+ * Audit trail of changes across Enquiries, Products, Categories, Brands, and Customers.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activity-logs".
+ */
+export interface ActivityLog {
+  id: number;
+  action: 'create' | 'update' | 'delete';
+  collectionName: string;
+  documentId?: string | null;
+  summary: string;
+  actor: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -469,6 +494,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'activity-logs';
+        value: number | ActivityLog;
       } | null)
     | ({
         relationTo: 'enquiry-rate-limits';
@@ -547,9 +576,9 @@ export interface EnquiriesSelect<T extends boolean = true> {
         rate?: T;
         id?: T;
       };
-  source?: T;
   status?: T;
   staffNotes?: T;
+  source?: T;
   customer?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -587,12 +616,7 @@ export interface CustomersSelect<T extends boolean = true> {
 export interface ProductsSelect<T extends boolean = true> {
   name?: T;
   slug?: T;
-  inStock?: T;
-  featured?: T;
-  category?: T;
-  brand?: T;
   shortSpec?: T;
-  tags?: T;
   images?: T;
   description?: T;
   callForRate?: T;
@@ -605,6 +629,11 @@ export interface ProductsSelect<T extends boolean = true> {
         unit?: T;
         id?: T;
       };
+  inStock?: T;
+  featured?: T;
+  category?: T;
+  brand?: T;
+  tags?: T;
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
@@ -692,6 +721,7 @@ export interface MediaSelect<T extends boolean = true> {
  */
 export interface UsersSelect<T extends boolean = true> {
   name?: T;
+  role?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;
@@ -709,6 +739,19 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "activity-logs_select".
+ */
+export interface ActivityLogsSelect<T extends boolean = true> {
+  action?: T;
+  collectionName?: T;
+  documentId?: T;
+  summary?: T;
+  actor?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -897,10 +940,6 @@ export interface SiteSetting {
    */
   enquiryEmail?: string | null;
   /**
-   * When enabled (default), product rates and price tags are shown across cards, product pages, and enquiry forms. Uncheck to hide all prices and show "Enquire for rate" instead.
-   */
-  showPriceTag?: boolean | null;
-  /**
    * Add your yards/branches shown in the footer and thank-you page.
    */
   yards?:
@@ -1017,7 +1056,6 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   gstNumber?: T;
   topStripMessage?: T;
   enquiryEmail?: T;
-  showPriceTag?: T;
   yards?:
     | T
     | {

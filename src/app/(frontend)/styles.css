@@ -204,11 +204,25 @@ address {
   font-weight: 700;
   font-size: 15px;
   white-space: nowrap;
-  transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
+  transition: background 0.22s ease, box-shadow 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lg, 0 10px 24px rgba(15, 23, 42, 0.14));
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0) scale(0.98);
 }
 
 .btn .ms {
   font-size: 19px;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn:hover:not(:disabled) .ms {
+  transform: translateX(2px);
 }
 
 .btn-orange {
@@ -4044,5 +4058,41 @@ form.filters select:focus,
   *::after {
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
+  }
+}
+
+
+/* Scroll-reveal & reduced-motion support */
+.reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.reveal--visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-delay-1 {
+  transition-delay: 80ms;
+}
+
+.reveal-delay-2 {
+  transition-delay: 160ms;
+}
+
+.reveal-delay-3 {
+  transition-delay: 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn,
+  .btn .ms,
+  .reveal {
+    transition: none !important;
+    transform: none !important;
+    opacity: 1 !important;
   }
 }

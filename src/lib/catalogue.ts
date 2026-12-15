@@ -305,7 +305,7 @@ export async function getPublicSiteSettings(): Promise<PublicSiteSettings> {
     companyName: doc.companyName || 'Sri Siddalingeshwara Enterprises',
     gstNumber: doc.gstNumber ?? null,
     topStripMessage: doc.topStripMessage ?? null,
-    showPriceTag: doc.showPriceTag !== false,
+    showPriceTag: true,
     yards: doc.yards ?? [],
   }
 }

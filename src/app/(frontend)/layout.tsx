@@ -4,6 +4,7 @@ import React from 'react'
 
 import { CartProvider } from '@/components/cart/CartProvider'
 import { SiteShell } from '@/components/layout/SiteShell'
+import { ScrollReveal } from '@/components/ui/ScrollReveal'
 import { ToastProvider } from '@/components/ui/ToastProvider'
 import { getPublicSiteSettings, listCategories, queryProducts } from '@/lib/catalogue'
 import { buildAbsoluteUrl, getSiteUrl } from '@/lib/seo'
@@ -105,6 +106,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         <CartProvider>
           <ToastProvider>
+            <ScrollReveal />
             <SiteShell settings={settings} categories={navCategories}>
               {children}
             </SiteShell>

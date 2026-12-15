@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { isAdmin } from '../access'
+import { isAdmin, isSuperAdmin } from '../access'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -9,21 +9,32 @@ export const Users: CollectionConfig = {
     hideAPIURL: true,
     description: 'Staff admin accounts with full backend access.',
     useAsTitle: 'email',
-    defaultColumns: ['name', 'email'],
+    defaultColumns: ['name', 'email', 'role'],
   },
   auth: true,
   access: {
     // The very first user is created through Payload's "create first user" screen
-    create: isAdmin,
+    create: isSuperAdmin,
     read: isAdmin,
-    update: isAdmin,
-    delete: isAdmin,
+    update: isSuperAdmin,
+    delete: isSuperAdmin,
   },
   fields: [
     // Email and password are added by `auth: true`
     {
       name: 'name',
       type: 'text',
+    },
+    {
+      name: 'role',
+      type: 'select',
+      required: true,
+      defaultValue: 'admin',
+      options: [
+        { label: 'Admin', value: 'admin' },
+        { label: 'Manager', value: 'manager' },
+        { label: 'Staff', value: 'staff' },
+      ],
     },
   ],
 }
