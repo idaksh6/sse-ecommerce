@@ -395,7 +395,7 @@ export interface Customer {
 export interface User {
   id: number;
   name?: string | null;
-  role: 'admin' | 'manager' | 'staff';
+  role?: ('admin' | 'manager' | 'staff') | null;
   updatedAt: string;
   createdAt: string;
   email: string;
