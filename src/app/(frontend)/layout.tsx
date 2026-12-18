@@ -10,7 +10,7 @@ import { getPublicSiteSettings, listCategories, queryProducts } from '@/lib/cata
 import { buildAbsoluteUrl, getSiteUrl } from '@/lib/seo'
 import './styles.css'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 
 const bricolage = Bricolage_Grotesque({
   subsets: ['latin'],
