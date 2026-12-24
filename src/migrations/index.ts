@@ -14,6 +14,8 @@ import * as migration_20261210_054141_site_settings_show_price_tag from './20261
 import * as migration_20261211_092815_add_customers from './20261211_092815_add_customers';
 import * as migration_20261215_062342_add_activity_logs from './20261215_062342_add_activity_logs';
 import * as migration_20261215_073457_add_user_roles from './20261215_073457_add_user_roles';
+import * as migration_20261218_092155_add_size_in_stock from './20261218_092155_add_size_in_stock';
+import * as migration_20261224_090558_restore_seo_fields from './20261224_090558_restore_seo_fields';
 
 export const migrations = [
   {
@@ -94,6 +96,16 @@ export const migrations = [
   {
     up: migration_20261215_073457_add_user_roles.up,
     down: migration_20261215_073457_add_user_roles.down,
-    name: '20261215_073457_add_user_roles'
+    name: '20261215_073457_add_user_roles',
+  },
+  {
+    up: migration_20261218_092155_add_size_in_stock.up,
+    down: migration_20261218_092155_add_size_in_stock.down,
+    name: '20261218_092155_add_size_in_stock',
+  },
+  {
+    up: migration_20261224_090558_restore_seo_fields.up,
+    down: migration_20261224_090558_restore_seo_fields.down,
+    name: '20261224_090558_restore_seo_fields'
   },
 ];

@@ -245,8 +245,17 @@ export interface Product {
      */
     rate?: number | null;
     unit: 'per piece' | 'per metre' | 'per kg' | 'per length';
+    inStock?: boolean | null;
     id?: string | null;
   }[];
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
   /**
    * Available for customer enquiries
    */
@@ -334,6 +343,14 @@ export interface Category {
    * Lower numbers appear first.
    */
   sortOrder?: number | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (number | null) | Media;
+  };
   updatedAt: string;
   createdAt: string;
 }
@@ -627,7 +644,15 @@ export interface ProductsSelect<T extends boolean = true> {
         classOrThickness?: T;
         rate?: T;
         unit?: T;
+        inStock?: T;
         id?: T;
+      };
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
       };
   inStock?: T;
   featured?: T;
@@ -648,6 +673,13 @@ export interface CategoriesSelect<T extends boolean = true> {
   parent?: T;
   image?: T;
   sortOrder?: T;
+  meta?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        image?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }

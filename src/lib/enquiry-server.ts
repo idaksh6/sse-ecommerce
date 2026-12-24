@@ -1,6 +1,7 @@
 import { getPayload } from 'payload'
 
 import config from '@/payload.config'
+import { isSizeAvailable } from './cart'
 import { sendEnquiryNotification } from './enquiry-email'
 import { enquiryInputSchema } from './enquiry-schema'
 import { checkEnquiryRateLimit, recordEnquiryRateLimit } from './rate-limit'
@@ -97,6 +98,11 @@ export async function submitEnquiry(
         fieldErrors: { items: `Selected size "${item.size}" for ${product.name} is invalid.` },
         formError: `Selected size "${item.size}" for ${product.name} is no longer available.`,
       }
+    }
+
+    if (!isSizeAvailable(product.inStock, matchedSize.inStock)) {
+      const message = `${product.name} (${matchedSize.size}) is out of stock. Please remove it or choose another size.`
+      return { ok: false, fieldErrors: { items: message }, formError: message }
     }
 
     verifiedItems.push({

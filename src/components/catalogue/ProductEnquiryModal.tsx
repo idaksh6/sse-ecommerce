@@ -9,6 +9,7 @@ type SizeOption = {
   classOrThickness?: string | null
   rate?: number | null
   unit: string
+  inStock?: boolean | null
 }
 
 type ProductEnquiryModalProps = {

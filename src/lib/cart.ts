@@ -13,6 +13,14 @@ export type CartItem = {
   imageUrl?: string | null
 }
 
+/** A size can be enquired for only when both the product and that size are in stock. */
+export function isSizeAvailable(
+  productInStock: boolean | null | undefined,
+  sizeInStock: boolean | null | undefined,
+): boolean {
+  return productInStock !== false && sizeInStock !== false
+}
+
 export function normalizeQty(raw: number): number {
   if (!Number.isFinite(raw)) return 1
   const whole = Math.floor(raw)

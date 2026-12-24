@@ -13,6 +13,7 @@ type SizeOption = {
   classOrThickness?: string | null
   rate?: number | null
   unit: string
+  inStock?: boolean | null
 }
 
 type AddToCartFormProps = {
@@ -33,7 +34,9 @@ export function AddToCartForm({
   const { addItem } = useCart()
   const toast = useOptionalToast()
   const showPriceTag = useShowPriceTag()
-  const [selectedSize, setSelectedSize] = useState(sizes[0]?.size ?? '')
+  const [selectedSize, setSelectedSize] = useState(
+    (sizes.find((s) => s.inStock !== false) ?? sizes[0])?.size ?? '',
+  )
   const [qtyInput, setQtyInput] = useState('1')
   const [error, setError] = useState<string | null>(null)
   const [added, setAdded] = useState(false)
@@ -41,9 +44,11 @@ export function AddToCartForm({
   if (sizes.length === 0) return null
 
   const activeSize = sizes.find((s) => s.size === selectedSize) ?? sizes[0]
+  const unavailable = activeSize.inStock === false
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
+    if (unavailable) return
     const parsedQty = Number(qtyInput)
     if (!Number.isInteger(parsedQty) || parsedQty < 1 || parsedQty > MAX_CART_QTY) {
       setError(`Quantity must be a whole number between 1 and ${MAX_CART_QTY}.`)
@@ -81,7 +86,7 @@ export function AddToCartForm({
             value={activeSize.size}
           >
             {sizes.map((s) => (
-              <option key={s.size} value={s.size}>
+              <option key={s.size} value={s.size} disabled={s.inStock === false}>
                 {s.size}
                 {s.classOrThickness ? ` (${s.classOrThickness})` : ''}
                 {!showPriceTag
@@ -89,6 +94,7 @@ export function AddToCartForm({
                   : callForRate || s.rate == null
                     ? ' — Call for rate'
                     : ` — ₹${s.rate} ${s.unit}`}
+                {s.inStock === false ? ' (Out of stock)' : ''}
               </option>
             ))}
           </select>
@@ -112,11 +118,16 @@ export function AddToCartForm({
           />
         </div>
 
-        <button className="btn btn-orange" type="submit" style={{ minHeight: 42, whiteSpace: 'nowrap' }}>
+        <button
+          className="btn btn-orange"
+          disabled={unavailable}
+          type="submit"
+          style={{ minHeight: 42, whiteSpace: 'nowrap' }}
+        >
           <span className="ms" aria-hidden="true">
             shopping_cart
           </span>
-          Add to Cart
+          {unavailable ? 'Out of stock' : 'Add to Cart'}
         </button>
       </div>
 

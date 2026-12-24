@@ -1,3 +1,13 @@
+/** Used on contact buttons until yards are added in Site Settings. */
+export const DEFAULT_YARD = {
+  id: null,
+  name: 'Head Office',
+  address: 'Behind H.P Petrol Pump, Hunsur Road, K.R. Nagar – 571602',
+  phone: '9449775846',
+  whatsapp: '9449775846',
+  timings: null,
+}
+
 /** Normalizes a phone/WhatsApp number to digits suitable for wa.me links. */
 export function toWhatsAppDigits(raw: string | null | undefined): string | null {
   if (!raw) return null

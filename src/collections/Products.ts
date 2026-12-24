@@ -1,6 +1,7 @@
 import { APIError, type CollectionConfig, type NumberFieldSingleValidation } from 'payload'
 
-import { isAdmin, isAdminOrPublished } from '../access'
+import { isAdmin, isAdminOrPublished, isSuperAdmin } from '../access'
+import { createActivityHooks } from '../lib/activity-log'
 import { slugBeforeValidate } from '../lib/slug'
 
 const UNIT_OPTIONS = [
@@ -51,7 +52,7 @@ export const Products: CollectionConfig = {
     hideAPIURL: true,
     description: 'Pipes, collars, fittings, size variants, and INR rates.',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'category', 'brand', 'sizes', '_status', 'inStock', 'featured'],
+    defaultColumns: ['name', 'category', 'brand', 'sizes', '_status', 'inStock', 'featured', 'actions'],
   },
   defaultSort: '-createdAt',
   versions: {
@@ -61,9 +62,10 @@ export const Products: CollectionConfig = {
     read: isAdminOrPublished,
     create: isAdmin,
     update: isAdmin,
-    delete: isAdmin,
+    delete: isSuperAdmin,
   },
   hooks: {
+    ...createActivityHooks('Product'),
     beforeValidate: [
       ({ data, originalDoc }) => {
         if (!data) return data
@@ -213,6 +215,12 @@ export const Products: CollectionConfig = {
                     },
                   ],
                 },
+                {
+                  name: 'inStock',
+                  type: 'checkbox',
+                  label: 'In Stock',
+                  defaultValue: true,
+                },
               ],
             },
           ],
@@ -286,6 +294,16 @@ export const Products: CollectionConfig = {
           options: TAG_OPTIONS,
         },
       ],
+    },
+    {
+      name: 'actions',
+      type: 'ui',
+      label: 'Actions',
+      admin: {
+        components: {
+          Cell: './components/admin/EditActionCell#EditActionCell',
+        },
+      },
     },
   ],
 }

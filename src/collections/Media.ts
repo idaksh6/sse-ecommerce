@@ -2,7 +2,7 @@ import path from 'path'
 import type { CollectionConfig } from 'payload'
 import { fileURLToPath } from 'url'
 
-import { isAdmin } from '../access'
+import { isAdmin, isSuperAdmin } from '../access'
 
 const filename = fileURLToPath(import.meta.url)
 const dirname = path.dirname(filename)
@@ -20,7 +20,7 @@ export const Media: CollectionConfig = {
     read: () => true,
     create: isAdmin,
     update: isAdmin,
-    delete: isAdmin,
+    delete: isSuperAdmin,
   },
   fields: [
     {

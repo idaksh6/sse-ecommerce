@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { getPayload } from 'payload'
 
+import { SignOutButton } from '@/components/account/SignOutButton'
 import config from '@/payload.config'
 
 const STATUS_LABELS: Record<string, string> = {
@@ -52,9 +53,12 @@ export default async function AccountPage() {
             {user.name} ({user.email})
           </p>
         </div>
-        <Link href="/inquiry" className="btn btn-teal">
-          New Enquiry
-        </Link>
+        <div className="btn-row">
+          <Link href="/inquiry" className="btn btn-teal">
+            New Enquiry
+          </Link>
+          <SignOutButton />
+        </div>
       </div>
 
       <section style={{ marginTop: '28px' }}>

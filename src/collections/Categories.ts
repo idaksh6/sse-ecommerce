@@ -1,6 +1,7 @@
 import { APIError, type CollectionConfig, type Where } from 'payload'
 
-import { isAdmin } from '../access'
+import { isAdmin, isSuperAdmin } from '../access'
+import { createActivityHooks } from '../lib/activity-log'
 import { slugBeforeValidate } from '../lib/slug'
 
 const extractRelationId = (rel: unknown): number | string | null => {
@@ -19,16 +20,17 @@ export const Categories: CollectionConfig = {
     hideAPIURL: true,
     description: 'Organize products into categories and optional subcategories.',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'parent', 'slug'],
+    defaultColumns: ['name', 'parent', 'slug', 'actions'],
   },
   defaultSort: 'sortOrder',
   access: {
     read: () => true,
     create: isAdmin,
     update: isAdmin,
-    delete: isAdmin,
+    delete: isSuperAdmin,
   },
   hooks: {
+    ...createActivityHooks('Category'),
     beforeValidate: [
       async ({ data, originalDoc, req }) => {
         if (!data || !('parent' in data)) return data
@@ -131,6 +133,16 @@ export const Categories: CollectionConfig = {
           },
         },
       ],
+    },
+    {
+      name: 'actions',
+      type: 'ui',
+      label: 'Actions',
+      admin: {
+        components: {
+          Cell: './components/admin/EditActionCell#EditActionCell',
+        },
+      },
     },
   ],
 }

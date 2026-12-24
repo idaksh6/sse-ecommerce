@@ -3,7 +3,7 @@ import Link from 'next/link'
 import React from 'react'
 
 import { getPublicSiteSettings } from '@/lib/catalogue'
-import { buildTelLink, buildWhatsAppLink } from '@/lib/contact-links'
+import { buildTelLink, buildWhatsAppLink, DEFAULT_YARD } from '@/lib/contact-links'
 
 export const dynamic = 'force-dynamic'
 
@@ -29,6 +29,7 @@ function parseReference(raw: string | string[] | undefined): string | null {
 export default async function ThankYouPage({ searchParams }: PageProps) {
   const [{ ref }, settings] = await Promise.all([searchParams, getPublicSiteSettings()])
   const referenceCode = parseReference(ref)
+  const yards = settings.yards.length > 0 ? settings.yards : [DEFAULT_YARD]
 
   return (
     <section className="section section--jade">
@@ -53,11 +54,11 @@ export default async function ThankYouPage({ searchParams }: PageProps) {
             </div>
           ) : null}
 
-          {settings.yards.length > 0 ? (
+          {yards.length > 0 ? (
             <div className="form-stack">
               <h2>Need Urgent Assistance? Call Our Yards</h2>
               <ul className="yard-mini-list">
-                {settings.yards.map((yard, idx) => {
+                {yards.map((yard, idx) => {
                   const telHref = buildTelLink(yard.phone)
                   const waHref = buildWhatsAppLink({
                     phone: yard.whatsapp || yard.phone,

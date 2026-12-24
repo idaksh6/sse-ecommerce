@@ -1,5 +1,6 @@
 'use server'
 
+import { getCurrentCustomerId } from '@/lib/current-customer'
 import { submitEnquiry, type EnquirySubmitResult } from '@/lib/enquiry-server'
 import { getRequestClientIp } from '@/lib/request-ip'
 
@@ -14,7 +15,7 @@ export async function submitQuickEnquiryAction(input: {
   note: string
   website?: string
 }): Promise<EnquirySubmitResult> {
-  const ip = await getRequestClientIp()
+  const [ip, customerId] = await Promise.all([getRequestClientIp(), getCurrentCustomerId()])
   const items =
     input.items && input.items.length > 0
       ? input.items.map((row) => ({ productId: input.productId, size: row.size, qty: row.qty }))
@@ -32,6 +33,6 @@ export async function submitQuickEnquiryAction(input: {
       source: 'product_page',
       items,
     },
-    { ip },
+    { ip, customerId },
   )
 }

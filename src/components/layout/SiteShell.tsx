@@ -48,6 +48,12 @@ export function SiteShell({ settings, categories, children }: SiteShellProps) {
   const [menuOpen, setMenuOpen] = useState(false)
   const [openGroup, setOpenGroup] = useState<number | null>(null)
   const [catalogOpen, setCatalogOpen] = useState(false)
+  // Close the catalogue menu whenever the visitor moves to another page
+  const [lastPathname, setLastPathname] = useState(pathname)
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname)
+    setCatalogOpen(false)
+  }
   const [searchOpen, setSearchOpen] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const [searchMsg, setSearchMsg] = useState('')
@@ -119,10 +125,6 @@ export function SiteShell({ settings, categories, children }: SiteShellProps) {
     }
     document.body.classList.remove('no-scroll')
   }, [menuOpen, searchOpen])
-
-  useEffect(() => {
-    setCatalogOpen(false)
-  }, [pathname])
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -677,7 +679,17 @@ export function SiteShell({ settings, categories, children }: SiteShellProps) {
               <Link href="/cart">Enquiry Cart</Link>
               <a href={primaryTel}>Call Yard</a>
             </nav>
-            <p>© 2026 {settings.companyName} (SSE Hardware). All rights reserved.</p>
+            <p>
+              © 2026 {settings.companyName} (SSE Hardware). All rights reserved. &middot; Designed by{' '}
+              <a
+                href="https://isarvait.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ textDecoration: 'underline' }}
+              >
+                Isarva Infotech
+              </a>
+            </p>
           </div>
         </div>
       </footer>

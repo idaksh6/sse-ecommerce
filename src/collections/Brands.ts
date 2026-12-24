@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { isAdmin } from '../access'
+import { isAdmin, isSuperAdmin } from '../access'
+import { createActivityHooks } from '../lib/activity-log'
 import { slugBeforeValidate } from '../lib/slug'
 
 export const Brands: CollectionConfig = {
@@ -10,15 +11,16 @@ export const Brands: CollectionConfig = {
     hideAPIURL: true,
     description: 'Partner brands and Authorized Brands marquee logos.',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'slug', 'showInAuthorizedBrands'],
+    defaultColumns: ['name', 'slug', 'showInAuthorizedBrands', 'actions'],
   },
   defaultSort: 'name',
   access: {
     read: () => true,
     create: isAdmin,
     update: isAdmin,
-    delete: isAdmin,
+    delete: isSuperAdmin,
   },
+  hooks: createActivityHooks('Brand'),
   fields: [
     {
       type: 'row',
@@ -55,6 +57,16 @@ export const Brands: CollectionConfig = {
       type: 'checkbox',
       defaultValue: true,
       label: 'Show in Authorized Brands',
+    },
+    {
+      name: 'actions',
+      type: 'ui',
+      label: 'Actions',
+      admin: {
+        components: {
+          Cell: './components/admin/EditActionCell#EditActionCell',
+        },
+      },
     },
   ],
 }

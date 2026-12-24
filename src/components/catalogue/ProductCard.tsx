@@ -6,6 +6,7 @@ import React from 'react'
 import { useOptionalCart } from '@/components/cart/CartProvider'
 import { useShowPriceTag } from '@/components/ui/PriceVisibilityContext'
 import { useOptionalToast } from '@/components/ui/ToastProvider'
+import { isSizeAvailable } from '@/lib/cart'
 import type { Brand, Media, Product } from '@/payload-types'
 
 export type ProductCardVariant = 'accent' | 'clay' | 'olive'
@@ -49,6 +50,8 @@ export function ProductCard({
   const sizes = Array.isArray(product.sizes) ? product.sizes : []
   const firstSize = sizes[0]
   const sizeCount = sizes.length
+  // Cart button adds the first size that can actually be supplied
+  const cartSize = sizes.find((s) => isSizeAvailable(product.inStock, s.inStock))
 
   const brandName =
     typeof product.brand === 'object' && product.brand !== null
@@ -90,18 +93,18 @@ export function ProductCard({
         : 'btn-enq enq--mint'
 
   const handleAddToCart = () => {
-    if (!firstSize || !cart) return
+    if (!cartSize || !cart) return
     cart.addItem({
       productId: product.id,
       slug: product.slug,
       name: product.name,
-      size: firstSize.size,
-      unit: firstSize.unit,
-      rate: product.callForRate ? null : (firstSize.rate ?? null),
+      size: cartSize.size,
+      unit: cartSize.unit,
+      rate: product.callForRate ? null : (cartSize.rate ?? null),
       callForRate: Boolean(product.callForRate),
       qty: 1,
     })
-    toast?.showToast(`${product.name} (${firstSize.size}) added to cart`)
+    toast?.showToast(`${product.name} (${cartSize.size}) added to cart`)
   }
 
   return (
@@ -137,7 +140,7 @@ export function ProductCard({
 
         {variant === 'clay' ? (
           <div className="prod-foot prod-actions">
-            {firstSize ? (
+            {cartSize ? (
               <button type="button" className="btn-add" onClick={handleAddToCart}>
                 <span className="ms" aria-hidden="true">
                   shopping_cart
@@ -161,7 +164,7 @@ export function ProductCard({
               {unitDisplay ? <small>{unitDisplay}</small> : null}
             </p>
             <div className="prod-actions">
-              {firstSize ? (
+              {cartSize ? (
                 <button
                   type="button"
                   className="cart-round"

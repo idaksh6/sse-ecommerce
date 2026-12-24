@@ -1,7 +1,7 @@
 import { randomBytes } from 'crypto'
 import type { CollectionConfig } from 'payload'
 
-import { isAdmin } from '../access'
+import { isAdmin, isSuperAdmin } from '../access'
 import { createActivityHooks } from '../lib/activity-log'
 import { isValidIndianMobile, normalizeIndianMobile } from '../lib/mobile'
 
@@ -21,7 +21,7 @@ export const Enquiries: CollectionConfig = {
     hideAPIURL: true,
     description: 'Customer quote requests from Cart and Product pages.',
     useAsTitle: 'name',
-    defaultColumns: ['referenceCode', 'createdAt', 'name', 'mobile', 'place', 'items', 'status', 'source'],
+    defaultColumns: ['referenceCode', 'createdAt', 'name', 'mobile', 'place', 'items', 'status', 'source', 'actions'],
     listSearchableFields: ['name', 'mobile', 'referenceCode', 'place'],
   },
   defaultSort: '-createdAt',
@@ -41,7 +41,7 @@ export const Enquiries: CollectionConfig = {
     },
     create: isAdmin,
     update: isAdmin,
-    delete: isAdmin,
+    delete: isSuperAdmin,
   },
   hooks: {
     ...createActivityHooks('Enquiry'),
@@ -259,6 +259,16 @@ export const Enquiries: CollectionConfig = {
           },
         },
       ],
+    },
+    {
+      name: 'actions',
+      type: 'ui',
+      label: 'Actions',
+      admin: {
+        components: {
+          Cell: './components/admin/EditActionCell#EditActionCell',
+        },
+      },
     },
   ],
 }

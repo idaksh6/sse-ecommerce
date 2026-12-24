@@ -14,6 +14,7 @@ type SizeOption = {
   classOrThickness?: string | null
   rate?: number | null
   unit: string
+  inStock?: boolean | null
 }
 
 type QuickEnquiryFormProps = {
@@ -35,9 +36,10 @@ export function QuickEnquiryForm({
 }: QuickEnquiryFormProps) {
   const router = useRouter()
   const showPriceTag = useShowPriceTag()
-  const [selectedQtys, setSelectedQtys] = useState<Record<string, number>>(() =>
-    sizes[0]?.size ? { [sizes[0].size]: 1 } : {},
-  )
+  const [selectedQtys, setSelectedQtys] = useState<Record<string, number>>(() => {
+    const first = sizes.find((s) => s.inStock !== false)
+    return first ? { [first.size]: 1 } : {}
+  })
   const [name, setName] = useState('')
   const [mobile, setMobile] = useState('')
   const [place, setPlace] = useState('')
@@ -49,6 +51,7 @@ export function QuickEnquiryForm({
 
   if (sizes.length === 0) return null
 
+  const allOutOfStock = sizes.every((s) => s.inStock === false)
   const selectedItems = sizes
     .filter((s) => selectedQtys[s.size] != null)
     .map((s) => ({ size: s.size, qty: selectedQtys[s.size] }))
@@ -160,6 +163,7 @@ export function QuickEnquiryForm({
                     <input
                       type="checkbox"
                       checked={checked}
+                      disabled={s.inStock === false}
                       onChange={() => toggleSize(s.size)}
                     />
                     <span>
@@ -171,6 +175,7 @@ export function QuickEnquiryForm({
                           : callForRate || s.rate == null
                             ? ' · Call for rate'
                             : ` · ₹${s.rate} ${s.unit}`}
+                        {s.inStock === false ? ' · Out of stock' : ''}
                       </small>
                     </span>
                   </label>
@@ -207,8 +212,8 @@ export function QuickEnquiryForm({
         />
 
         <div className="btn-row">
-          <button className="btn btn-orange btn-sm" disabled={submitting} type="submit">
-            {submitting ? 'Submitting...' : 'Send Quick Enquiry'}
+          <button className="btn btn-orange btn-sm" disabled={submitting || allOutOfStock} type="submit">
+            {allOutOfStock ? 'Out of stock' : submitting ? 'Submitting...' : 'Send Quick Enquiry'}
           </button>
         </div>
       </form>

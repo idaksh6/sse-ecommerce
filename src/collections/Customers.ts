@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 
-import { isAdmin, isAdminOrSelf } from '../access'
+import { isAdmin, isAdminOrSelf, isSuperAdmin } from '../access'
 import { createActivityHooks } from '../lib/activity-log'
 import { isValidIndianMobile, normalizeIndianMobile } from '../lib/mobile'
 
@@ -11,7 +11,7 @@ export const Customers: CollectionConfig = {
     hideAPIURL: true,
     description: 'Optional customer accounts for tracking enquiries.',
     useAsTitle: 'name',
-    defaultColumns: ['name', 'email', 'mobile', 'place', 'createdAt'],
+    defaultColumns: ['name', 'email', 'mobile', 'place', 'createdAt', 'actions'],
     listSearchableFields: ['name', 'email', 'mobile', 'place'],
   },
   auth: true,
@@ -19,7 +19,7 @@ export const Customers: CollectionConfig = {
     create: () => true,
     read: isAdminOrSelf,
     update: isAdminOrSelf,
-    delete: isAdmin,
+    delete: isSuperAdmin,
   },
   hooks: {
     ...createActivityHooks('Customer'),
@@ -54,6 +54,16 @@ export const Customers: CollectionConfig = {
     {
       name: 'place',
       type: 'text',
+    },
+    {
+      name: 'actions',
+      type: 'ui',
+      label: 'Actions',
+      admin: {
+        components: {
+          Cell: './components/admin/EditActionCell#EditActionCell',
+        },
+      },
     },
   ],
 }

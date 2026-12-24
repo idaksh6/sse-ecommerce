@@ -2,6 +2,7 @@
 
 import type { CartItem } from '@/lib/cart'
 import { validateCartItems, type CartValidationResult } from '@/lib/cart-server'
+import { getCurrentCustomerId } from '@/lib/current-customer'
 import { submitEnquiry, type EnquirySubmitResult } from '@/lib/enquiry-server'
 import { getRequestClientIp } from '@/lib/request-ip'
 
@@ -17,12 +18,12 @@ export async function submitCartEnquiryAction(input: {
   website?: string
   items: { productId: number; size: string; qty: number }[]
 }): Promise<EnquirySubmitResult> {
-  const ip = await getRequestClientIp()
+  const [ip, customerId] = await Promise.all([getRequestClientIp(), getCurrentCustomerId()])
   return submitEnquiry(
     {
       ...input,
       source: 'cart',
     },
-    { ip },
+    { ip, customerId },
   )
 }

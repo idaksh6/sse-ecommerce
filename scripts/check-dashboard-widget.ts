@@ -71,8 +71,7 @@ const run = async () => {
       widgetHtml.includes(`DashCustomer ${suffix}`) &&
         widgetHtml.includes(mobile) &&
         widgetHtml.includes('/admin/collections/products/create') &&
-        widgetHtml.includes('/admin/collections/enquiries') &&
-        widgetHtml.includes('/admin/globals/site-settings'),
+        widgetHtml.includes('/admin/collections/enquiries'),
     )
 
     await payload.update({

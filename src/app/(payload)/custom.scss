@@ -1305,3 +1305,49 @@ a.sse-row__title:hover {
     flex: 1;
   }
 }
+
+
+/* Make Media/Relationship drawer "Select N" button prominent & floating at top-right */
+.list-controls .pill:not(#toggle-list-columns):not(#toggle-list-filters):not(#toggle-list-sort) {
+  position: fixed !important;
+  top: 54px !important;
+  right: 100px !important;
+  bottom: auto !important;
+  left: auto !important;
+  width: auto !important;
+  max-width: none !important;
+  white-space: nowrap !important;
+  z-index: 1000 !important;
+  background-color: #ea580c !important;
+  border-color: #ea580c !important;
+  color: #ffffff !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  padding: 10px 20px !important;
+  border-radius: 10px !important;
+  box-shadow: 0 6px 20px rgba(234, 88, 12, 0.3) !important;
+  cursor: pointer !important;
+}
+
+.list-controls .pill:not(#toggle-list-columns):not(#toggle-list-filters):not(#toggle-list-sort)::after {
+  content: ' — Save & Attach';
+}
+
+
+
+
+
+/* Style Slug cells as clean monospace badges */
+.table .cell-slug {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 12px;
+}
+
+.table .cell-slug span {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  color: #334155;
+}

@@ -9,7 +9,7 @@ export const Users: CollectionConfig = {
     hideAPIURL: true,
     description: 'Staff admin accounts with full backend access.',
     useAsTitle: 'email',
-    defaultColumns: ['name', 'email', 'role'],
+    defaultColumns: ['name', 'email', 'role', 'actions'],
   },
   auth: true,
   access: {
@@ -34,6 +34,16 @@ export const Users: CollectionConfig = {
         { label: 'Manager', value: 'manager' },
         { label: 'Staff', value: 'staff' },
       ],
+    },
+    {
+      name: 'actions',
+      type: 'ui',
+      label: 'Actions',
+      admin: {
+        components: {
+          Cell: './components/admin/EditActionCell#EditActionCell',
+        },
+      },
     },
   ],
 }

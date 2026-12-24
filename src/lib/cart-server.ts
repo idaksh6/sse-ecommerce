@@ -1,7 +1,7 @@
 import { getPayload } from 'payload'
 
 import config from '@/payload.config'
-import { normalizeQty, type CartItem } from './cart'
+import { isSizeAvailable, normalizeQty, type CartItem } from './cart'
 
 export type CartValidationResult = {
   items: CartItem[]
@@ -46,6 +46,13 @@ export async function validateCartItems(items: CartItem[]): Promise<CartValidati
     if (!matchedSize) {
       removedNotices.push(
         `"${product.name}" (${item.size}) is no longer available and was removed from your cart.`,
+      )
+      continue
+    }
+
+    if (!isSizeAvailable(product.inStock, matchedSize.inStock)) {
+      removedNotices.push(
+        `"${product.name}" (${item.size}) is out of stock and was removed from your cart.`,
       )
       continue
     }

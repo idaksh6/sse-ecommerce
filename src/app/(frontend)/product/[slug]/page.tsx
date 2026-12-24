@@ -6,6 +6,7 @@ import React from 'react'
 import { AddToCartForm } from '@/components/cart/AddToCartForm'
 import { ProductGallery } from '@/components/catalogue/ProductGallery'
 import { JsonLd } from '@/components/seo/JsonLd'
+import { isSizeAvailable } from '@/lib/cart'
 import { getProductBySlug, getPublicSiteSettings } from '@/lib/catalogue'
 import { buildTelLink, buildWhatsAppLink } from '@/lib/contact-links'
 import { buildProductJsonLd } from '@/lib/jsonld'
@@ -54,6 +55,7 @@ export default async function ProductPage({ params }: PageProps) {
     classOrThickness: row.classOrThickness,
     rate: row.rate,
     unit: row.unit,
+    inStock: isSizeAvailable(product.inStock, row.inStock),
   }))
 
   const primaryImage = images[0]
@@ -128,9 +130,6 @@ export default async function ProductPage({ params }: PageProps) {
                 <div className="jp-size-chips" aria-label="Available sizes">
                   {sizeOptions.map((row, idx) => (
                     <div key={`${row.size}-${idx}`} className="jp-size-chip">
-                      <span className="jp-size-check" aria-hidden="true">
-                        ✓
-                      </span>
                       <strong>{row.size}</strong>
                       {row.classOrThickness ? <small>{row.classOrThickness}</small> : null}
                       <span>
@@ -140,6 +139,9 @@ export default async function ProductPage({ params }: PageProps) {
                             ? 'Call for rate'
                             : `₹${row.rate} ${row.unit}`}
                       </span>
+                      <small style={{ color: row.inStock ? '#15803d' : '#b91c1c', fontWeight: 600 }}>
+                        {row.inStock ? 'In stock' : 'Out of stock'}
+                      </small>
                     </div>
                   ))}
                 </div>
@@ -155,7 +157,7 @@ export default async function ProductPage({ params }: PageProps) {
                 />
                 <div className="jp-secondary-actions">
                   <Link href={`/inquiry?product=${product.slug}`} className="btn btn-teal jp-inquire-jump">
-                    Inquire Now
+                    Enquire Now
                   </Link>
                   <a
                     href={waHref}
@@ -197,6 +199,7 @@ export default async function ProductPage({ params }: PageProps) {
                     <th>Class / Thickness</th>
                     {settings.showPriceTag ? <th>Rate</th> : null}
                     <th>Unit</th>
+                    <th>Stock</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -212,6 +215,13 @@ export default async function ProductPage({ params }: PageProps) {
                         </td>
                       ) : null}
                       <td>{row.unit}</td>
+                      <td>
+                        <span
+                          className={`meta-badge ${isSizeAvailable(product.inStock, row.inStock) ? 'meta-badge--stock' : 'meta-badge--out'}`}
+                        >
+                          {isSizeAvailable(product.inStock, row.inStock) ? 'In stock' : 'Out of stock'}
+                        </span>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

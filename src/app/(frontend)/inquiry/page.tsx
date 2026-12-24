@@ -3,7 +3,9 @@ import Link from 'next/link'
 import React from 'react'
 
 import { QuickEnquiryForm } from '@/components/catalogue/QuickEnquiryForm'
+import { isSizeAvailable } from '@/lib/cart'
 import { getProductBySlug, getPublicSiteSettings } from '@/lib/catalogue'
+import { DEFAULT_YARD } from '@/lib/contact-links'
 import type { Brand, Media } from '@/payload-types'
 
 export const dynamic = 'force-dynamic'
@@ -24,7 +26,7 @@ export default async function InquiryPage({ searchParams }: PageProps) {
     productSlug?.trim() ? getProductBySlug(productSlug.trim()) : Promise.resolve(null),
   ])
 
-  const primaryYard = settings.yards[0]
+  const primaryYard = settings.yards[0] ?? DEFAULT_YARD
 
   if (!product) {
     return (
@@ -41,7 +43,7 @@ export default async function InquiryPage({ searchParams }: PageProps) {
 
           <div className="empty-state">
             <h1>Your Inquiry List is Empty</h1>
-            <p>Select any product and click Inquire Now to attach it to an inquiry form.</p>
+            <p>Select any product and click Enquire Now to attach it to an inquiry form.</p>
             <div style={{ display: 'flex', gap: 12, justifyContent: 'center', flexWrap: 'wrap' }}>
               <Link className="btn btn-teal" href="/categories">
                 Browse Catalog
@@ -75,6 +77,7 @@ export default async function InquiryPage({ searchParams }: PageProps) {
     classOrThickness: row.classOrThickness,
     rate: row.rate,
     unit: row.unit,
+    inStock: isSizeAvailable(product.inStock, row.inStock),
   }))
 
   return (
@@ -106,35 +109,46 @@ export default async function InquiryPage({ searchParams }: PageProps) {
         <div className="jp-product-lower">
           <div className="panel-card">
             <h2>Attached Item</h2>
-            <div className="product-main-img" style={{ marginBottom: 16 }}>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 16,
+                marginBottom: 18,
+              }}
+            >
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={imgSrc}
+                src={firstImage?.sizes?.card?.url || imgSrc}
                 alt={firstImage?.alt || product.name}
-                width={800}
-                height={600}
+                width={104}
+                height={104}
+                style={{
+                  width: 104,
+                  height: 104,
+                  objectFit: 'cover',
+                  borderRadius: 12,
+                  border: '1px solid var(--teal-border, #e2e8f0)',
+                  flexShrink: 0,
+                }}
               />
-            </div>
-
-            <div style={{ marginBottom: 14 }}>
-              {brand ? <span className="enq-modal-brand">{brand.name}</span> : null}
-              <h3 style={{ margin: '2px 0 4px', fontSize: 19 }}>
-                <Link href={`/product/${product.slug}`}>{product.name}</Link>
-              </h3>
-              {product.shortSpec ? (
-                <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
-                  {product.shortSpec}
-                </p>
-              ) : null}
+              <div style={{ minWidth: 0 }}>
+                {brand ? <span className="enq-modal-brand">{brand.name}</span> : null}
+                <h3 style={{ margin: '2px 0 4px', fontSize: 19 }}>
+                  <Link href={`/product/${product.slug}`}>{product.name}</Link>
+                </h3>
+                {product.shortSpec ? (
+                  <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>
+                    {product.shortSpec}
+                  </p>
+                ) : null}
+              </div>
             </div>
 
             {sizeOptions.length > 0 ? (
               <div className="jp-size-chips" style={{ marginBottom: 14 }}>
                 {sizeOptions.map((row, idx) => (
                   <div key={`${row.size}-${idx}`} className="jp-size-chip">
-                    <span className="jp-size-check" aria-hidden="true">
-                      ✓
-                    </span>
                     <strong>{row.size}</strong>
                     <span>
                       {!settings.showPriceTag
@@ -143,6 +157,9 @@ export default async function InquiryPage({ searchParams }: PageProps) {
                           ? 'Call for rate'
                           : `₹${row.rate} ${row.unit}`}
                     </span>
+                    <small style={{ color: row.inStock ? '#15803d' : '#b91c1c', fontWeight: 600 }}>
+                      {row.inStock ? 'In stock' : 'Out of stock'}
+                    </small>
                   </div>
                 ))}
               </div>
@@ -159,7 +176,7 @@ export default async function InquiryPage({ searchParams }: PageProps) {
           </div>
 
           <div className="panel-card panel-card--blush">
-            <h2>Inquire Now</h2>
+            <h2>Enquire Now</h2>
             <QuickEnquiryForm
               callForRate={Boolean(product.callForRate)}
               primaryPhone={primaryYard?.phone ?? null}
