@@ -1,5 +1,5 @@
 import { postgresAdapter } from '@payloadcms/db-postgres'
-import { resendAdapter } from '@payloadcms/email-resend'
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 import { seoPlugin } from '@payloadcms/plugin-seo'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { vercelBlobStorage } from '@payloadcms/storage-vercel-blob'
@@ -52,13 +52,27 @@ export default buildConfig({
   collections: [Enquiries, Customers, Products, Categories, Brands, Media, Users, ActivityLogs, EnquiryRateLimits],
   globals: [SiteContent, SiteSettings],
   editor: lexicalEditor(),
-  // Without a key, emails are only written to the server log
-  ...(process.env.RESEND_API_KEY
+  // Sent through Gmail. Without these two settings, emails are only written to the server log
+  ...(process.env.GMAIL_USER && process.env.GMAIL_APP_PASSWORD
     ? {
-        email: resendAdapter({
-          apiKey: process.env.RESEND_API_KEY,
-          defaultFromAddress: process.env.EMAIL_FROM || 'onboarding@resend.dev',
+        email: nodemailerAdapter({
+          defaultFromAddress: process.env.GMAIL_USER.trim(),
           defaultFromName: 'SSE Hardware',
+          skipVerify: true,
+          transportOptions: {
+            host: 'smtp.gmail.com',
+            port: 465,
+            secure: true,
+            auth: {
+              user: process.env.GMAIL_USER.trim(),
+              // Google shows the app password with spaces
+              pass: process.env.GMAIL_APP_PASSWORD.replace(/\s/g, ''),
+            },
+            // Fail quickly so a customer isn't kept waiting
+            connectionTimeout: 10000,
+            greetingTimeout: 10000,
+            socketTimeout: 15000,
+          },
         }),
       }
     : {}),

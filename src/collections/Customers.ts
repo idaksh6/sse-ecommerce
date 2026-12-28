@@ -3,6 +3,7 @@ import type { CollectionConfig } from 'payload'
 import { isAdmin, isAdminOrSelf, isSuperAdmin } from '../access'
 import { createActivityHooks } from '../lib/activity-log'
 import { isValidIndianMobile, normalizeIndianMobile } from '../lib/mobile'
+import { buildPasswordResetEmail, PASSWORD_RESET_SUBJECT } from '../lib/password-reset-email'
 
 export const Customers: CollectionConfig = {
   slug: 'customers',
@@ -14,7 +15,18 @@ export const Customers: CollectionConfig = {
     defaultColumns: ['name', 'email', 'mobile', 'place', 'createdAt', 'actions'],
     listSearchableFields: ['name', 'email', 'mobile', 'place'],
   },
-  auth: true,
+  auth: {
+    forgotPassword: {
+      // At most one reset email a minute per account
+      minRequestInterval: 60 * 1000,
+      generateEmailSubject: () => PASSWORD_RESET_SUBJECT,
+      generateEmailHTML: (args) =>
+        buildPasswordResetEmail({
+          name: args?.user?.name,
+          path: `/reset-password?token=${args?.token ?? ''}`,
+        }),
+    },
+  },
   access: {
     create: () => true,
     read: isAdminOrSelf,

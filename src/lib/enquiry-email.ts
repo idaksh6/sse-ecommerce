@@ -1,16 +1,8 @@
 import type { Payload } from 'payload'
 
 import type { Enquiry } from '@/payload-types'
+import { escapeHtml } from './html'
 import { getSiteUrl } from './seo'
-
-function escapeHtml(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;')
-    .replace(/'/g, '&#39;')
-}
 
 export function buildEnquiryEmailContent(enquiry: Enquiry): {
   subject: string
