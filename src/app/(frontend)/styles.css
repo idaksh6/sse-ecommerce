@@ -3986,7 +3986,11 @@ form.filters select:focus,
   }
 
   .toast {
+    top: auto;
     bottom: calc(76px + env(safe-area-inset-bottom));
+    max-width: calc(100vw - 24px);
+    padding: 10px 12px 10px 16px;
+    gap: 12px;
   }
 
   .bottom-nav {
