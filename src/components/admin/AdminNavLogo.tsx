@@ -22,6 +22,9 @@ export function AdminNavLogo() {
         {isDashboard ? <div className="nav__link-indicator" /> : null}
         <span className="nav__link-label">Dashboard</span>
       </Link>
+      <Link className="nav__link" href="/" id="nav-storefront">
+        <span className="nav__link-label">← Back to Storefront</span>
+      </Link>
     </>
   )
 }

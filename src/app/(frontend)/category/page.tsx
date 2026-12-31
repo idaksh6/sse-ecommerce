@@ -13,7 +13,7 @@ import {
 import { parseProductFilterParams, type RawSearchParams } from '@/lib/search-params'
 import { buildAbsoluteUrl } from '@/lib/seo'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 
 export function generateMetadata(): Metadata {
   const canonical = buildAbsoluteUrl('/category')

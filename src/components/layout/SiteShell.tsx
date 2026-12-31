@@ -383,21 +383,6 @@ export function SiteShell({ settings, categories, children }: SiteShellProps) {
       {/* Sticky 2-Tier Header (Brand Bar + Johnson-Pipes-style Category Menu Bar) */}
       <header className="site-header">
         <div className="container header-bar">
-          <button
-            ref={menuOpenBtnRef}
-            type="button"
-            id="menu-open"
-            className="icon-btn icon-btn--plain menu-btn"
-            aria-label="Open menu"
-            aria-controls="menu-drawer"
-            aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(true)}
-          >
-            <span className="ms" aria-hidden="true">
-              menu
-            </span>
-          </button>
-
           <Link className="brand" href="/" aria-label="SSE Hardware home">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
@@ -455,6 +440,20 @@ export function SiteShell({ settings, categories, children }: SiteShellProps) {
                 person
               </span>
             </Link>
+            <button
+              ref={menuOpenBtnRef}
+              type="button"
+              id="menu-open"
+              className="icon-btn icon-btn--plain menu-btn"
+              aria-label="Open menu"
+              aria-controls="menu-drawer"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen(true)}
+            >
+              <span className="ms" aria-hidden="true">
+                menu
+              </span>
+            </button>
           </div>
         </div>
 

@@ -23,7 +23,7 @@ import { buildHomeJsonLd } from '@/lib/jsonld'
 import { buildAbsoluteUrl } from '@/lib/seo'
 import type { Category, Product } from '@/payload-types'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 
 export function generateMetadata(): Metadata {
   return {

@@ -17,7 +17,7 @@ import { buildCategoryJsonLd } from '@/lib/jsonld'
 import { parseProductFilterParams, type RawSearchParams } from '@/lib/search-params'
 import { buildCategoryMetadata } from '@/lib/seo'
 
-export const dynamic = 'force-dynamic'
+export const revalidate = 60
 
 type PageProps = {
   params: Promise<{ slug: string }>

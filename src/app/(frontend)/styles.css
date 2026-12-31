@@ -4107,3 +4107,60 @@ form.filters select:focus,
     opacity: 1 !important;
   }
 }
+
+
+/* Mobile global top-gap & cart row responsiveness */
+@media (max-width: 768px) {
+  .section {
+    padding: 28px 0;
+  }
+
+  .jp-cart-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 16px;
+  }
+
+  .jp-cart-left {
+    align-items: flex-start;
+  }
+
+  .jp-cart-row > .qty-stepper,
+  .jp-cart-row > div:last-child {
+    align-self: flex-start;
+    margin-left: 72px;
+  }
+}
+
+
+/* Horizontal scroll right-arrow indicator */
+.hscroll-arrow {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 15;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--teal-border);
+  background: rgba(255, 255, 255, 0.94);
+  color: var(--teal);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.hscroll-arrow .ms {
+  font-size: 20px;
+}
+
+@media (min-width: 1024px) {
+  .hscroll-arrow {
+    display: none;
+  }
+}
